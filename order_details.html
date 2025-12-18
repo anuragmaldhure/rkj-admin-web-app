@@ -1,0 +1,1289 @@
+<html lang="en"><head>
+    <meta charset="UTF-8">
+    <title>Order Management Portal</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style type="text/tailwindcss">
+      @theme {
+        --color-primary: #4f46e5;
+        --color-primary-hover: #4338ca;
+        --color-primary-light: #eef2ff;
+        --color-secondary: #64748b;
+        --color-secondary-dark: #475569;
+        --color-accent: #f59e0b;
+        --color-background: #f8fafc;
+        --color-surface: #ffffff;
+        --color-neutral-border: #e2e8f0;
+        --color-neutral-on-background: #0f172a;
+        --color-neutral-on-surface: #1e293b;
+        --color-success: #10b981;
+        --color-success-light: #d1fae5;
+        --color-warning: #f59e0b;
+        --color-warning-light: #fef3c7;
+        --color-error: #ef4444;
+        --color-error-light: #fee2e2;
+        --color-info: #3b82f6;
+        --color-info-light: #dbeafe;
+
+        --header-height: 4rem;
+        --sidebar-width: 16rem;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      ::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+      }
+      ::-webkit-scrollbar-track {
+        background: #f1f1f1;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #cbd5e1;
+        border-radius: 4px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: #94a3b8;
+      }
+
+      .app-header {
+        height: var(--header-height);
+      }
+      .app-sidebar {
+        top: var(--header-height);
+        width: var(--sidebar-width);
+        height: calc(100vh - var(--header-height));
+        overflow-y: auto;
+        overflow-x: hidden;
+      }
+      .app-main {
+        margin-top: var(--header-height);
+        min-height: calc(100vh - var(--header-height));
+      }
+      @media (min-width: 768px) {
+        .app-main {
+          margin-left: var(--sidebar-width);
+        }
+      }
+
+      body.sidebar-open {
+        overflow: hidden;
+      }
+
+      @media (max-width: 767px) {
+        .app-sidebar {
+          left: calc(-1 * var(--sidebar-width));
+          transition: left 0.3s ease-in-out;
+        }
+        .app-sidebar.open {
+          left: 0;
+        }
+      }
+
+      .nav-link.active {
+        border-left: 3px solid var(--color-primary);
+        padding-left: calc(1rem - 3px);
+      }
+
+      .popover {
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(-8px);
+        transition: opacity 0.2s ease-in-out, transform 0.2s ease-in-out,
+          visibility 0.2s ease-in-out;
+      }
+      .popover.visible {
+        opacity: 1;
+        visibility: visible;
+        transform: translateY(0);
+      }
+
+      .sidebar-backdrop {
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 0.3s ease-in-out, visibility 0.3s ease-in-out;
+      }
+      .sidebar-backdrop.active {
+        opacity: 1;
+        visibility: visible;
+      }
+    </style>
+  <title>Order Details - Order Management</title></head>
+  <body class="bg-slate-50 text-slate-900 overflow-x-hidden">
+    <header class="app-header fixed top-0 left-0 right-0 bg-white border-b border-slate-200 z-40">
+      <div class="h-full max-w-[1920px] mx-auto px-4 md:px-6 flex justify-between items-center">
+        <div class="flex items-center gap-3">
+          <button id="mobileMenuToggle" class="flex items-center justify-center w-10 h-10 rounded-md text-slate-500 hover:bg-slate-100 hover:text-slate-900 transition-all duration-200 cursor-pointer border-0 bg-transparent md:hidden focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600 focus-visible:outline-offset-2" aria-label="Toggle navigation menu" aria-expanded="false">
+            <i data-lucide="menu" class="w-6 h-6"></i>
+          </button>
+
+          <div class="flex items-center gap-3">
+            <div class="w-8 h-8 bg-indigo-600 rounded-lg flex items-center justify-center">
+              <svg viewBox="0 0 400 400" width="20" height="20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="56" y="56" width="288" height="288" rx="32" fill="none" stroke="#ffffff" stroke-width="20"></rect>
+                <rect x="106" y="114" width="188" height="32" rx="8" fill="#ffffff"></rect>
+                <rect x="106" y="176" width="160" height="32" rx="8" fill="#ffffff"></rect>
+                <rect x="106" y="238" width="100" height="32" rx="8" fill="#ffffff"></rect>
+                <circle cx="313" cy="130" r="8" fill="#f59e0b"></circle>
+              </svg>
+            </div>
+            <h1 class="text-lg md:text-xl font-bold text-slate-900">
+              Order Management
+            </h1>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 md:gap-3">
+          <button id="userProfileButton" class="flex items-center gap-3 px-3 py-2 rounded-lg border border-transparent hover:bg-slate-50 hover:border-slate-200 transition-all duration-200 cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600 focus-visible:outline-offset-2" aria-label="User profile menu" aria-expanded="false" aria-haspopup="true">
+            <div id="userAvatar" class="w-8 h-8 bg-indigo-600 text-white rounded-full flex items-center justify-center text-sm font-semibold shrink-0"></div>
+            <div class="hidden sm:flex flex-col items-start">
+              <div id="userName" class="text-sm font-medium text-slate-900"></div>
+            </div>
+            <i data-lucide="chevron-down" class="w-4 h-4 text-slate-500 hidden sm:block"></i>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div id="userProfilePopover" class="popover absolute top-[4.5rem] right-4 md:right-6 w-72 bg-white border border-slate-200 rounded-lg shadow-xl z-50" role="dialog" aria-labelledby="popoverUserName" data-portal="body">
+      <div class="p-4">
+        <div class="flex items-center gap-3 pb-3 mb-3 border-b border-slate-100">
+          <div id="popoverUserAvatar" class="w-8 h-8 bg-indigo-600 text-white rounded-full flex items-center justify-center text-sm font-semibold shrink-0"></div>
+          <div class="flex-1 min-w-0">
+            <div id="popoverUserName" class="font-semibold text-slate-900 truncate"></div>
+            <div id="popoverUserEmail" class="text-xs text-slate-500 truncate"></div>
+          </div>
+        </div>
+
+        <div class="space-y-1">
+          <button id="signOutButton" class="w-full flex items-center gap-3 px-3 py-2 text-sm font-medium text-red-500 hover:bg-red-50 rounded-md transition-all duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600 focus-visible:outline-offset-2">
+            <i data-lucide="log-out" class="w-4 h-4"></i>
+            Sign Out
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div id="sidebarBackdrop" class="sidebar-backdrop fixed inset-0 bg-black/50 z-20 md:hidden" style="top: var(--header-height)"></div>
+
+    <aside id="sidebar" class="app-sidebar fixed left-0 bg-white border-r border-slate-200 overflow-y-auto z-30 transition-transform duration-300 ease-in-out">
+      <nav class="p-4" role="navigation" aria-label="Main navigation">
+        <div class="py-6 border-b border-slate-100 first:pt-0 last:border-b-0">
+          <div class="px-4 pb-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
+            Main
+          </div>
+          <div class="space-y-1">
+            <a href="dashboard.html" class="nav-link flex items-center gap-3 px-4 py-3 text-sm font-medium text-slate-700 hover:bg-slate-100 hover:text-indigo-600 rounded-lg transition-all duration-200 no-underline active bg-indigo-50 text-indigo-600" data-page="dashboard">
+              <i data-lucide="home" class="w-5 h-5"></i>
+              <span>Dashboard</span>
+            </a>
+            <a href="orders_list.html" class="nav-link flex items-center gap-3 px-4 py-3 text-sm font-medium text-slate-700 hover:bg-slate-100 hover:text-indigo-600 rounded-lg transition-all duration-200 no-underline" data-page="orders_list">
+              <i data-lucide="package" class="w-5 h-5"></i>
+              <span>Orders</span>
+            </a>
+            <a href="pending_orders.html" class="nav-link flex items-center gap-3 px-4 py-3 text-sm font-medium text-slate-700 hover:bg-slate-100 hover:text-indigo-600 rounded-lg transition-all duration-200 no-underline" data-page="pending_orders">
+              <i data-lucide="clock" class="w-5 h-5"></i>
+              <span>Pending Orders</span>
+            </a>
+            <a href="entity_management.html" class="nav-link flex items-center gap-3 px-4 py-3 text-sm font-medium text-slate-700 hover:bg-slate-100 hover:text-indigo-600 rounded-lg transition-all duration-200 no-underline" data-page="entity_management">
+              <i data-lucide="users" class="w-5 h-5"></i>
+              <span>Entity Management</span>
+            </a>
+            <a href="item_master_list.html" class="nav-link flex items-center gap-3 px-4 py-3 text-sm font-medium text-slate-700 hover:bg-slate-100 hover:text-indigo-600 rounded-lg transition-all duration-200 no-underline" data-page="item_master_list">
+              <i data-lucide="box" class="w-5 h-5"></i>
+              <span>Item Master</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="py-6 border-b border-slate-100 last:border-b-0">
+          <div class="px-4 pb-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
+            Quick Actions
+          </div>
+          <div class="space-y-1">
+            <a href="create_order.html" class="nav-link flex items-center gap-3 px-4 py-3 text-sm font-medium text-slate-700 hover:bg-slate-100 hover:text-indigo-600 rounded-lg transition-all duration-200 no-underline" data-page="create_order">
+              <i data-lucide="plus-circle" class="w-5 h-5"></i>
+              <span>Create Order</span>
+            </a>
+          </div>
+        </div>
+      </nav>
+    </aside>
+
+    <main class="app-main p-6" id="pageContent" role="main"><nav class="flex items-center space-x-2 text-sm text-gray-600 mb-6" aria-label="Breadcrumb">
+  <a href="dashboard.html" class="hover:text-gray-900">Home</a>
+  <i data-lucide="chevron-right" class="w-4 h-4"></i>
+  <a href="orders_list.html" class="hover:text-gray-900">Orders</a>
+  <i data-lucide="chevron-right" class="w-4 h-4"></i>
+  <span class="text-gray-900 font-medium">Order Details</span>
+</nav>
+
+<!-- Back Button -->
+<button onclick="history.back()" class="inline-flex items-center text-gray-600 hover:text-gray-900 mb-4 transition-colors">
+  <i data-lucide="arrow-left" class="w-4 h-4 mr-2"></i>
+  Back
+</button>
+
+<!-- Page Title -->
+<h1 class="text-2xl font-bold text-gray-900 mb-6">Order Details</h1>
+
+<!-- Main Content -->
+<div class="space-y-6">
+  <!-- Section 1: Order Status -->
+  <div class="bg-white rounded-lg shadow p-6">
+    <h2 class="text-xl font-semibold text-slate-800 mb-4">Order Status</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div>
+        <label class="text-sm font-medium text-slate-600">Order ID</label>
+        <p id="orderIdDisplay" class="text-base font-semibold text-slate-900"></p>
+      </div>
+      <div>
+        <label class="text-sm font-medium text-slate-600">Status</label>
+        <p id="statusDisplay" class="text-base"></p>
+      </div>
+      <div>
+        <label class="text-sm font-medium text-slate-600">Dispatch Date</label>
+        <p id="dispatchDateDisplay" class="text-base text-slate-900"></p>
+      </div>
+      <div>
+        <label class="text-sm font-medium text-slate-600">Expected Delivery</label>
+        <p id="expectedDeliveryDisplay" class="text-base text-slate-900"></p>
+      </div>
+      <div>
+        <label class="text-sm font-medium text-slate-600">Actual Delivery</label>
+        <p id="actualDeliveryDisplay" class="text-base text-slate-900"></p>
+      </div>
+      <div>
+        <label class="text-sm font-medium text-slate-600">Created At</label>
+        <p id="createdAtDisplay" class="text-base text-slate-900"></p>
+      </div>
+      <div>
+        <label class="text-sm font-medium text-slate-600">Updated At</label>
+        <p id="updatedAtDisplay" class="text-base text-slate-900"></p>
+      </div>
+      <div>
+        <label class="text-sm font-medium text-slate-600">Last Status Update</label>
+        <p id="lastStatusUpdateDisplay" class="text-base text-slate-900"></p>
+      </div>
+      <div id="overdueSection" class="hidden">
+        <label class="text-sm font-medium text-red-600">Days Overdue</label>
+        <p id="overdueDisplay" class="text-base font-semibold text-red-500"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 2: Product(s) Details -->
+  <div class="bg-white rounded-lg shadow p-6">
+    <h2 class="text-xl font-semibold text-slate-800 mb-4">Product(s) Details</h2>
+    <div class="overflow-x-auto">
+      <table class="w-full border-collapse border border-slate-200">
+        <thead>
+          <tr class="bg-slate-50">
+            <th class="border border-slate-200 px-4 py-3 text-left text-sm font-medium text-slate-600">#</th>
+            <th class="border border-slate-200 px-4 py-3 text-left text-sm font-medium text-slate-600">Product Name</th>
+            <th class="border border-slate-200 px-4 py-3 text-left text-sm font-medium text-slate-600">Quantity</th>
+            <th class="border border-slate-200 px-4 py-3 text-left text-sm font-medium text-slate-600">Designs</th>
+            <th class="border border-slate-200 px-4 py-3 text-left text-sm font-medium text-slate-600">Rate</th>
+            <th class="border border-slate-200 px-4 py-3 text-left text-sm font-medium text-slate-600">Unit of Cut</th>
+            <th class="border border-slate-200 px-4 py-3 text-left text-sm font-medium text-slate-600">Cut</th>
+            <th class="border border-slate-200 px-4 py-3 text-left text-sm font-medium text-slate-600">Colors</th>
+            <th class="border border-slate-200 px-4 py-3 text-left text-sm font-medium text-slate-600">Fold</th>
+            <th class="border border-slate-200 px-4 py-3 text-left text-sm font-medium text-slate-600">Packing Style</th>
+            <th class="border border-slate-200 px-4 py-3 text-left text-sm font-medium text-slate-600">Total Amount</th>
+            <th class="border border-slate-200 px-4 py-3 text-left text-sm font-medium text-slate-600">Images</th>
+          </tr>
+        </thead>
+        <tbody id="productsTableBody">
+          <!-- Products will be populated here -->
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Section 3: Customer Information -->
+  <div class="bg-white rounded-lg shadow p-6">
+    <h2 class="text-xl font-semibold text-slate-800 mb-4">Customer Information (Billing To)</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div>
+        <label class="text-sm font-medium text-slate-600">Name</label>
+        <p id="customerName" class="text-base text-slate-900"></p>
+      </div>
+      <div>
+        <label class="text-sm font-medium text-slate-600">Phone</label>
+        <p id="customerPhone" class="text-base text-slate-900"></p>
+      </div>
+      <div>
+        <label class="text-sm font-medium text-slate-600">Email</label>
+        <p id="customerEmail" class="text-base text-slate-900"></p>
+      </div>
+      <div>
+        <label class="text-sm font-medium text-slate-600">Address</label>
+        <p id="customerAddress" class="text-base text-slate-900"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 4: Shipping Information -->
+  <div class="bg-white rounded-lg shadow p-6">
+    <h2 class="text-xl font-semibold text-slate-800 mb-4">Shipping Information</h2>
+    <div id="shippingContent">
+      <!-- Shipping info will be populated here -->
+    </div>
+  </div>
+
+  <!-- Section 5: Supplier Information -->
+  <div class="bg-white rounded-lg shadow p-6">
+    <h2 class="text-xl font-semibold text-slate-800 mb-4">Supplier Information</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div>
+        <label class="text-sm font-medium text-slate-600">Name</label>
+        <p id="supplierName" class="text-base text-slate-900"></p>
+      </div>
+      <div>
+        <label class="text-sm font-medium text-slate-600">Phone</label>
+        <p id="supplierPhone" class="text-base text-slate-900"></p>
+      </div>
+      <div>
+        <label class="text-sm font-medium text-slate-600">Email</label>
+        <p id="supplierEmail" class="text-base text-slate-900"></p>
+      </div>
+      <div>
+        <label class="text-sm font-medium text-slate-600">Address</label>
+        <p id="supplierAddress" class="text-base text-slate-900"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 6: Transport Provider Information -->
+  <div class="bg-white rounded-lg shadow p-6">
+    <h2 class="text-xl font-semibold text-slate-800 mb-4">Transport Provider Information</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div>
+        <label class="text-sm font-medium text-slate-600">Name</label>
+        <p id="transportName" class="text-base text-slate-900"></p>
+      </div>
+      <div>
+        <label class="text-sm font-medium text-slate-600">Phone</label>
+        <p id="transportPhone" class="text-base text-slate-900"></p>
+      </div>
+      <div>
+        <label class="text-sm font-medium text-slate-600">Email</label>
+        <p id="transportEmail" class="text-base text-slate-900"></p>
+      </div>
+      <div>
+        <label class="text-sm font-medium text-slate-600">Address</label>
+        <p id="transportAddress" class="text-base text-slate-900"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 7: Payment Details -->
+  <div class="bg-white rounded-lg shadow p-6">
+    <h2 class="text-xl font-semibold text-slate-800 mb-4">Payment Details</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div>
+        <label class="text-sm font-medium text-slate-600">Dhara Applied</label>
+        <p id="dharaApplied" class="text-base text-slate-900"></p>
+      </div>
+      <div>
+        <label class="text-sm font-medium text-slate-600">Total Amount</label>
+        <p id="totalAmount" class="text-base font-semibold text-slate-900"></p>
+      </div>
+      <div>
+        <label class="text-sm font-medium text-slate-600">GST Rate</label>
+        <p id="gstRate" class="text-base text-slate-900"></p>
+      </div>
+      <div>
+        <label class="text-sm font-medium text-slate-600">GST Number</label>
+        <p id="gstNumber" class="text-base text-slate-900"></p>
+      </div>
+      <div>
+        <label class="text-sm font-medium text-slate-600">Invoice Number</label>
+        <p id="invoiceNumber" class="text-base text-slate-900"></p>
+      </div>
+      <div>
+        <label class="text-sm font-medium text-slate-600">Invoice Generated At</label>
+        <p id="invoiceGeneratedAt" class="text-base text-slate-900"></p>
+      </div>
+    </div>
+    <div class="mt-4">
+      <label class="text-sm font-medium text-slate-600">Notes</label>
+      <p id="notesDisplay" class="text-base text-slate-900 mt-1"></p>
+    </div>
+  </div>
+
+  <!-- Section 8: Status History -->
+  <div class="bg-white rounded-lg shadow p-6">
+    <h2 class="text-xl font-semibold text-slate-800 mb-4">Status History</h2>
+    <div id="statusHistoryList" class="space-y-3">
+      <!-- Status history will be populated here -->
+    </div>
+  </div>
+
+  <!-- Action Buttons -->
+  <div class="bg-white rounded-lg shadow p-6">
+    <h2 class="text-xl font-semibold text-slate-800 mb-4">Actions</h2>
+    <div class="flex flex-wrap gap-3">
+      <button onclick="funEditOrder()" class="bg-indigo-600 text-white px-4 py-2 rounded hover:bg-indigo-700 transition-colors">
+        <i data-lucide="edit" class="w-4 h-4 mr-2 inline"></i>
+        Edit Order
+      </button>
+      <button onclick="funCopyOrder()" class="bg-slate-600 text-white px-4 py-2 rounded hover:bg-slate-700 transition-colors">
+        <i data-lucide="copy" class="w-4 h-4 mr-2 inline"></i>
+        Copy Order
+      </button>
+      <button id="markProcessedBtn" onclick="funShowProcessedModal()" class="bg-emerald-600 text-white px-4 py-2 rounded hover:bg-emerald-700 transition-colors hidden">
+        <i data-lucide="check" class="w-4 h-4 mr-2 inline"></i>
+        Mark as Processed
+      </button>
+      <button id="markCancelledBtn" onclick="funShowCancelledModal()" class="bg-red-600 text-white px-4 py-2 rounded hover:bg-red-700 transition-colors">
+        <i data-lucide="x" class="w-4 h-4 mr-2 inline"></i>
+        Mark as Cancelled
+      </button>
+      <button onclick="funShowDispatchDateModal()" class="bg-amber-600 text-white px-4 py-2 rounded hover:bg-amber-700 transition-colors">
+        <i data-lucide="calendar" class="w-4 h-4 mr-2 inline"></i>
+        Update Dispatch Date
+      </button>
+      <button onclick="funGeneratePDF()" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 transition-colors">
+        <i data-lucide="share" class="w-4 h-4 mr-2 inline"></i>
+        Share Order Receipt
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Update Dispatch Date Modal -->
+<div id="dispatchDateModal" data-portal="body" class="fixed inset-0 z-50 hidden">
+  <div class="flex items-center justify-center min-h-screen p-4 bg-black/50">
+    <div class="bg-white rounded-xl shadow-xl w-[min(92vw,32rem)] max-h-[90vh] overflow-y-auto">
+      <div class="p-6">
+        <h3 class="text-lg font-semibold text-slate-900 mb-4">Update Dispatch Date</h3>
+        <div class="mb-4">
+          <label for="newDispatchDate" class="block text-sm font-medium text-slate-600 mb-2">New Dispatch Date</label>
+          <input type="date" id="newDispatchDate" class="w-full px-3 py-2 border border-slate-200 rounded focus:outline-none focus:ring-2 focus:ring-indigo-500">
+        </div>
+        <div class="flex gap-3 justify-end">
+          <button onclick="funCloseDispatchDateModal()" class="px-4 py-2 text-slate-600 hover:text-slate-800 transition-colors">
+            Cancel
+          </button>
+          <button onclick="funUpdateDispatchDate()" class="bg-indigo-600 text-white px-4 py-2 rounded hover:bg-indigo-700 transition-colors">
+            Update
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Mark as Processed Modal -->
+<div id="processedModal" data-portal="body" class="fixed inset-0 z-50 hidden">
+  <div class="flex items-center justify-center min-h-screen p-4 bg-black/50">
+    <div class="bg-white rounded-xl shadow-xl w-[min(92vw,32rem)] max-h-[90vh] overflow-y-auto">
+      <div class="p-6">
+        <h3 class="text-lg font-semibold text-slate-900 mb-4">Mark as Processed</h3>
+        <p class="text-slate-600 mb-6">Mark this order as Processed?</p>
+        <div class="flex gap-3 justify-end">
+          <button onclick="funCloseProcessedModal()" class="px-4 py-2 text-slate-600 hover:text-slate-800 transition-colors">
+            Cancel
+          </button>
+          <button onclick="funMarkAsProcessed()" class="bg-emerald-600 text-white px-4 py-2 rounded hover:bg-emerald-700 transition-colors">
+            Confirm
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Mark as Cancelled Modal -->
+<div id="cancelledModal" data-portal="body" class="fixed inset-0 z-50 hidden">
+  <div class="flex items-center justify-center min-h-screen p-4 bg-black/50">
+    <div class="bg-white rounded-xl shadow-xl w-[min(92vw,32rem)] max-h-[90vh] overflow-y-auto">
+      <div class="p-6">
+        <h3 class="text-lg font-semibold text-slate-900 mb-4">Cancel Order</h3>
+        <p class="text-red-600 mb-6">Are you sure you want to cancel this order?</p>
+        <div class="flex gap-3 justify-end">
+          <button onclick="funCloseCancelledModal()" class="px-4 py-2 text-slate-600 hover:text-slate-800 transition-colors">
+            Cancel
+          </button>
+          <button onclick="funMarkAsCancelled()" class="bg-red-600 text-white px-4 py-2 rounded hover:bg-red-700 transition-colors">
+            Confirm
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</main>
+
+    <script src="app.js"></script>
+    <script src="app_data.js"></script>
+    <script id="container-script">
+      (function () {
+        const TemplateUtils = (window.TemplateUtils =
+          window.TemplateUtils || {});
+
+        TemplateUtils.UserUtils =
+          TemplateUtils.UserUtils ||
+          (function createUserUtils() {
+            return {
+              getCurrentUser() {
+                try {
+                  let currentUserId = localStorage.getItem("currentUserId");
+                  if (!currentUserId) {
+                    localStorage.setItem("currentUserId", "user_admin_001");
+                    currentUserId = "user_admin_001";
+                  }
+
+                  const users = JSON.parse(localStorage.getItem("users") || "[]");
+                  return users.find(user => user.id === currentUserId) || null;
+                } catch (error) {
+                  console.error("Error retrieving user data:", error);
+                  return null;
+                }
+              },
+              signOut() {
+                try {
+                  localStorage.removeItem("currentUserId");
+                  window.location.reload();
+                } catch (error) {
+                  console.error("Error signing out:", error);
+                }
+              },
+              getUserDisplayName(user) {
+                if (!user) return "Guest";
+                return user.firstName && user.lastName
+                  ? `${user.firstName} ${user.lastName}`
+                  : user.firstName || user.lastName || "User";
+              },
+              getUserInitials(user) {
+                if (!user) return "?";
+                const first = user.firstName?.charAt(0) || "";
+                const last = user.lastName?.charAt(0) || "";
+                return (first + last).toUpperCase() || "U";
+              },
+            };
+          })();
+
+        if (TemplateUtils.__bootstrapped) {
+          if (typeof window.lucide?.createIcons === "function") {
+            window.lucide.createIcons();
+          }
+          return;
+        }
+
+        TemplateUtils.__bootstrapped = true;
+
+        const state = {
+          popoverVisible: false,
+          sidebarOpen: false,
+          resizeTimer: null,
+          observerFrame: null,
+          refs: {},
+        };
+
+        function ready(fn) {
+          if (document.readyState === "loading") {
+            document.addEventListener("DOMContentLoaded", fn, { once: true });
+          } else if (typeof queueMicrotask === "function") {
+            queueMicrotask(fn);
+          } else {
+            Promise.resolve().then(fn);
+          }
+        }
+
+        function safeLucide(callback) {
+          if (typeof window.lucide?.createIcons === "function") {
+            callback();
+          }
+        }
+
+        function cacheRefs() {
+          state.refs = {
+            userProfileButton: document.getElementById("userProfileButton"),
+            userProfilePopover: document.getElementById("userProfilePopover"),
+            userAvatar: document.getElementById("userAvatar"),
+            userName: document.getElementById("userName"),
+            popoverUserAvatar: document.getElementById("popoverUserAvatar"),
+            popoverUserName: document.getElementById("popoverUserName"),
+            popoverUserEmail: document.getElementById("popoverUserEmail"),
+            signOutButton: document.getElementById("signOutButton"),
+            mobileMenuToggle: document.getElementById("mobileMenuToggle"),
+            sidebar: document.getElementById("sidebar"),
+            sidebarBackdrop: document.getElementById("sidebarBackdrop"),
+            navLinks: document.querySelectorAll(".nav-link"),
+            pageContent: document.getElementById("pageContent"),
+          };
+        }
+
+        function initializeUserProfile() {
+          const { userAvatar, userName } = state.refs;
+          if (!userAvatar || !userName) return;
+
+          const currentUser = TemplateUtils.UserUtils.getCurrentUser();
+          if (currentUser) {
+            userAvatar.textContent =
+              TemplateUtils.UserUtils.getUserInitials(currentUser);
+            userName.textContent =
+              TemplateUtils.UserUtils.getUserDisplayName(currentUser);
+          } else {
+            userAvatar.textContent = "?";
+            userName.textContent = "Guest";
+          }
+        }
+
+        function populatePopover() {
+          const currentUser = TemplateUtils.UserUtils.getCurrentUser();
+          const { popoverUserAvatar, popoverUserName, popoverUserEmail } =
+            state.refs;
+          if (!popoverUserAvatar || !popoverUserName || !popoverUserEmail)
+            return;
+
+          if (currentUser) {
+            popoverUserAvatar.textContent =
+              TemplateUtils.UserUtils.getUserInitials(currentUser);
+            popoverUserName.textContent =
+              TemplateUtils.UserUtils.getUserDisplayName(currentUser);
+            popoverUserEmail.textContent = currentUser.email || "No email";
+          } else {
+            popoverUserAvatar.textContent = "?";
+            popoverUserName.textContent = "Guest";
+            popoverUserEmail.textContent = "Not logged in";
+          }
+        }
+
+        function toggleUserPopover(forceClose = false) {
+          const { userProfilePopover, userProfileButton } = state.refs;
+          if (!userProfilePopover || !userProfileButton) return;
+
+          const shouldOpen = forceClose ? false : !state.popoverVisible;
+          if (shouldOpen) {
+            populatePopover();
+            userProfilePopover.classList.add("visible");
+            userProfileButton.setAttribute("aria-expanded", "true");
+            state.popoverVisible = true;
+            const firstButton = userProfilePopover.querySelector("button");
+            if (firstButton) {
+              setTimeout(() => firstButton.focus(), 50);
+            }
+          } else {
+            userProfilePopover.classList.remove("visible");
+            userProfileButton.setAttribute("aria-expanded", "false");
+            state.popoverVisible = false;
+          }
+        }
+
+        function hideUserPopover() {
+          if (state.popoverVisible) {
+            toggleUserPopover(true);
+          }
+        }
+
+        function toggleMobileSidebar(forceClose = false) {
+          const { sidebar, sidebarBackdrop, mobileMenuToggle } = state.refs;
+          if (!sidebar || !sidebarBackdrop || !mobileMenuToggle) return;
+
+          const shouldOpen = forceClose ? false : !state.sidebarOpen;
+          state.sidebarOpen = shouldOpen;
+
+          sidebar.classList.toggle("open", shouldOpen);
+          sidebarBackdrop.classList.toggle("active", shouldOpen);
+          document.body.classList.toggle("sidebar-open", shouldOpen);
+          mobileMenuToggle.setAttribute(
+            "aria-expanded",
+            shouldOpen ? "true" : "false"
+          );
+        }
+
+        function closeMobileSidebar() {
+          if (state.sidebarOpen) {
+            toggleMobileSidebar(true);
+          }
+        }
+
+        function setActiveNavLink(pageId) {
+          if (!pageId) return;
+          const { navLinks } = state.refs;
+          navLinks?.forEach((link) => {
+            if (link.dataset.page === pageId) {
+              link.classList.add("active", "bg-indigo-50", "text-indigo-600");
+            } else {
+              link.classList.remove("active", "bg-indigo-50", "text-indigo-600");
+            }
+          });
+        }
+
+        TemplateUtils.setActiveNavLink = setActiveNavLink;
+        TemplateUtils.closeMobileSidebar = closeMobileSidebar;
+
+        function handleDocumentClick(event) {
+          const { userProfilePopover, userProfileButton } = state.refs;
+          if (
+            state.popoverVisible &&
+            userProfilePopover &&
+            userProfileButton &&
+            !userProfilePopover.contains(event.target) &&
+            !userProfileButton.contains(event.target)
+          ) {
+            hideUserPopover();
+          }
+        }
+
+        function handleKeydown(event) {
+          if (event.key !== "Escape") return;
+          if (state.popoverVisible) {
+            hideUserPopover();
+            state.refs.userProfileButton?.focus();
+          }
+          if (state.sidebarOpen) {
+            closeMobileSidebar();
+            state.refs.mobileMenuToggle?.focus();
+          }
+        }
+
+        function handleResize() {
+          clearTimeout(state.resizeTimer);
+          state.resizeTimer = setTimeout(() => {
+            if (window.innerWidth >= 768) {
+              closeMobileSidebar();
+            }
+          }, 200);
+        }
+
+        function bindEvents() {
+          const {
+            userProfileButton,
+            mobileMenuToggle,
+            sidebarBackdrop,
+            signOutButton,
+            navLinks,
+          } = state.refs;
+
+          userProfileButton?.addEventListener("click", (event) => {
+            event.stopPropagation();
+            toggleUserPopover();
+          });
+
+          mobileMenuToggle?.addEventListener("click", (event) => {
+            event.stopPropagation();
+            toggleMobileSidebar();
+          });
+
+          sidebarBackdrop?.addEventListener("click", () =>
+            closeMobileSidebar()
+          );
+
+          signOutButton?.addEventListener("click", () => {
+            if (confirm("Are you sure you want to sign out?")) {
+              TemplateUtils.UserUtils.signOut();
+            }
+          });
+
+          navLinks?.forEach((link) => {
+            link.addEventListener("click", () => closeMobileSidebar());
+          });
+
+          document.addEventListener("click", handleDocumentClick);
+          document.addEventListener("keydown", handleKeydown);
+          window.addEventListener("resize", handleResize);
+        }
+
+        function initializePortalTargets() {
+          document.querySelectorAll('[data-portal="body"]').forEach((node) => {
+            if (node.parentElement !== document.body) {
+              document.body.appendChild(node);
+            }
+          });
+        }
+
+        function observePageContent() {
+          const { pageContent } = state.refs;
+          if (!pageContent || typeof MutationObserver !== "function") return;
+
+          const observer = new MutationObserver(() => {
+            if (state.observerFrame) return;
+            state.observerFrame = requestAnimationFrame(() => {
+              state.observerFrame = null;
+              safeLucide(() => window.lucide.createIcons());
+            });
+          });
+
+          observer.observe(pageContent, { childList: true, subtree: true });
+          state.observer = observer;
+        }
+
+        function bootstrap() {
+          cacheRefs();
+          initializePortalTargets();
+          initializeUserProfile();
+          bindEvents();
+          safeLucide(() => window.lucide.createIcons());
+          observePageContent();
+        }
+
+        ready(bootstrap);
+      })();
+    </script>
+  
+
+<script>
+// Utility: portal a modal by id (idempotent)
+function funPortalModalToBody(id) {
+  const el = document.getElementById(id);
+  if (el && el.parentElement !== document.body) document.body.appendChild(el);
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  // Auto-portal any modal declaring data-portal="body"
+  document.querySelectorAll('[data-portal="body"]').forEach(el => {
+    if (el.parentElement !== document.body) document.body.appendChild(el);
+  });
+
+  funLoadOrderDetails();
+});
+
+let currentOrder = null;
+
+// Safe data retrieval from localStorage
+function funGetDataSafely(key) {
+  try {
+    const data = localStorage.getItem(key);
+    return data ? JSON.parse(data) : [];
+  } catch (error) {
+    console.error(`Error parsing ${key}:`, error);
+    return [];
+  }
+}
+
+// Get URL parameter
+function funGetUrlParameter(name) {
+  const urlParams = new URLSearchParams(window.location.search);
+  return urlParams.get(name);
+}
+
+// Format date for display
+function funFormatDate(dateString) {
+  if (!dateString) return 'Not specified';
+  const date = new Date(dateString);
+  return date.toLocaleDateString('en-US', {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric'
+  });
+}
+
+// Format currency
+function funFormatCurrency(amount) {
+  if (!amount) return '$0.00';
+  return '$' + (amount / 100).toLocaleString('en-US', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  });
+}
+
+// Get status badge HTML
+function funGetStatusBadge(status) {
+  const statusMap = {
+    unprocessed: { class: 'bg-amber-100 text-amber-500', text: 'Unprocessed' },
+    processed: { class: 'bg-emerald-100 text-emerald-500', text: 'Processed' },
+    cancelled: { class: 'bg-red-100 text-red-500', text: 'Cancelled' }
+  };
+  
+  const statusInfo = statusMap[status] || { class: 'bg-slate-100 text-slate-500', text: status };
+  return `<span class="px-2 py-1 rounded text-xs font-medium ${statusInfo.class}">${statusInfo.text}</span>`;
+}
+
+// Calculate days overdue
+function funCalculateOverdue(dispatchDate, status) {
+  if (status !== 'unprocessed') return 0;
+  
+  const dispatch = new Date(dispatchDate);
+  const today = new Date();
+  const diffTime = today - dispatch;
+  const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+  
+  return diffDays > 0 ? diffDays : 0;
+}
+
+// Parse color JSON string
+function funParseColors(colorString) {
+  try {
+    const colors = JSON.parse(colorString);
+    return Object.entries(colors)
+      .map(([color, qty]) => `${color}: ${qty}`)
+      .join(', ');
+  } catch (error) {
+    return colorString || '';
+  }
+}
+
+// Load order details
+function funLoadOrderDetails() {
+  const orderId = funGetUrlParameter('orderId');
+  if (!orderId) {
+    alert('Order ID not specified');
+    window.location.href = 'orders_list.html';
+    return;
+  }
+
+  const orders = funGetDataSafely('orders');
+  currentOrder = orders.find(order => order.id === orderId);
+  
+  if (!currentOrder) {
+    alert('Order not found');
+    window.location.href = 'orders_list.html';
+    return;
+  }
+
+  // Get related data
+  const customers = funGetDataSafely('customers');
+  const suppliers = funGetDataSafely('suppliers');
+  const transportProviders = funGetDataSafely('transportProviders');
+  const users = funGetDataSafely('users');
+
+  const customer = customers.find(c => c.id === currentOrder.customerId);
+  const supplier = suppliers.find(s => s.id === currentOrder.supplierId);
+  const transportProvider = transportProviders.find(t => t.id === currentOrder.transportProviderId);
+
+  // Populate order status
+  document.getElementById('orderIdDisplay').textContent = currentOrder.orderId || 'N/A';
+  document.getElementById('statusDisplay').innerHTML = funGetStatusBadge(currentOrder.status);
+  document.getElementById('dispatchDateDisplay').textContent = funFormatDate(currentOrder.dispatchDate);
+  document.getElementById('expectedDeliveryDisplay').textContent = funFormatDate(currentOrder.expectedDeliveryDate);
+  document.getElementById('actualDeliveryDisplay').textContent = funFormatDate(currentOrder.actualDeliveryDate);
+  document.getElementById('createdAtDisplay').textContent = funFormatDate(currentOrder.createdAt);
+  document.getElementById('updatedAtDisplay').textContent = funFormatDate(currentOrder.updatedAt);
+  document.getElementById('lastStatusUpdateDisplay').textContent = funFormatDate(currentOrder.lastStatusUpdate);
+
+  // Check for overdue
+  const overdueSection = document.getElementById('overdueSection');
+  const overdueDays = funCalculateOverdue(currentOrder.dispatchDate, currentOrder.status);
+  if (overdueDays > 0) {
+    overdueSection.classList.remove('hidden');
+    document.getElementById('overdueDisplay').textContent = `${overdueDays} days`;
+  } else {
+    overdueSection.classList.add('hidden');
+  }
+
+  // Populate products table
+  funPopulateProductsTable();
+
+  // Populate customer information
+  if (customer) {
+    document.getElementById('customerName').textContent = customer.name || 'N/A';
+    document.getElementById('customerPhone').textContent = customer.phone || 'N/A';
+    document.getElementById('customerEmail').textContent = customer.email || 'N/A';
+    
+    const address = customer.address;
+    const fullAddress = address ? `${address.street || ''}, ${address.city || ''}, ${address.state || ''} ${address.pincode || ''}`.replace(/,\s*,/g, ',').replace(/^,\s*|,\s*$/g, '') : 'N/A';
+    document.getElementById('customerAddress').textContent = fullAddress;
+  }
+
+  // Populate shipping information
+  funPopulateShippingInfo();
+
+  // Populate supplier information
+  if (supplier) {
+    document.getElementById('supplierName').textContent = supplier.name || 'N/A';
+    document.getElementById('supplierPhone').textContent = supplier.phone || 'N/A';
+    document.getElementById('supplierEmail').textContent = supplier.email || 'N/A';
+    
+    const address = supplier.address;
+    const fullAddress = address ? `${address.street || ''}, ${address.city || ''}, ${address.state || ''} ${address.pincode || ''}`.replace(/,\s*,/g, ',').replace(/^,\s*|,\s*$/g, '') : 'N/A';
+    document.getElementById('supplierAddress').textContent = fullAddress;
+  }
+
+  // Populate transport provider information
+  if (transportProvider) {
+    document.getElementById('transportName').textContent = transportProvider.name || 'N/A';
+    document.getElementById('transportPhone').textContent = transportProvider.phone || 'N/A';
+    document.getElementById('transportEmail').textContent = transportProvider.email || 'N/A';
+    
+    const address = transportProvider.address;
+    const fullAddress = address ? `${address.street || ''}, ${address.city || ''}, ${address.state || ''} ${address.pincode || ''}`.replace(/,\s*,/g, ',').replace(/^,\s*|,\s*$/g, '') : 'N/A';
+    document.getElementById('transportAddress').textContent = fullAddress;
+  }
+
+  // Populate payment details
+  document.getElementById('dharaApplied').textContent = currentOrder.dharaApplied || 'N/A';
+  document.getElementById('totalAmount').textContent = funFormatCurrency(currentOrder.totalAmount);
+  document.getElementById('gstRate').textContent = currentOrder.gstRate ? `${currentOrder.gstRate}%` : 'N/A';
+  document.getElementById('gstNumber').textContent = currentOrder.gstNumber || 'N/A';
+  document.getElementById('invoiceNumber').textContent = currentOrder.invoiceNumber || 'Not generated';
+  document.getElementById('invoiceGeneratedAt').textContent = funFormatDate(currentOrder.invoiceGeneratedAt);
+  document.getElementById('notesDisplay').textContent = currentOrder.notes || 'No notes';
+
+  // Populate status history
+  funPopulateStatusHistory(users);
+
+  // Show/hide action buttons based on status
+  funUpdateActionButtons();
+}
+
+// Populate products table
+function funPopulateProductsTable() {
+  const tbody = document.getElementById('productsTableBody');
+  tbody.innerHTML = '';
+
+  if (!currentOrder.products || currentOrder.products.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="12" class="border border-slate-200 px-4 py-8 text-center text-slate-500">No products found</td></tr>';
+    return;
+  }
+
+  currentOrder.products.forEach((product, index) => {
+    const row = document.createElement('tr');
+    row.innerHTML = `
+      <td class="border border-slate-200 px-4 py-3 text-sm">${index + 1}</td>
+      <td class="border border-slate-200 px-4 py-3 text-sm">${product.productName || 'N/A'}</td>
+      <td class="border border-slate-200 px-4 py-3 text-sm">${product.quantity || 0}</td>
+      <td class="border border-slate-200 px-4 py-3 text-sm">${product.numberOfDesigns || 0}</td>
+      <td class="border border-slate-200 px-4 py-3 text-sm">${funFormatCurrency(product.rate * 100)}</td>
+      <td class="border border-slate-200 px-4 py-3 text-sm">${product.unitOfCut || 'N/A'}</td>
+      <td class="border border-slate-200 px-4 py-3 text-sm">${product.cut || 'N/A'}</td>
+      <td class="border border-slate-200 px-4 py-3 text-sm">${funParseColors(product.color)}</td>
+      <td class="border border-slate-200 px-4 py-3 text-sm">${product.fold || 'N/A'}</td>
+      <td class="border border-slate-200 px-4 py-3 text-sm">${product.packingStyle || 'N/A'}</td>
+      <td class="border border-slate-200 px-4 py-3 text-sm font-semibold">${funFormatCurrency(product.productTotalAmount)}</td>
+      <td class="border border-slate-200 px-4 py-3 text-sm">${funRenderProductImages(product.images)}</td>
+    `;
+    tbody.appendChild(row);
+  });
+}
+
+// Render product images
+function funRenderProductImages(images) {
+  if (!images || images.length === 0) {
+    return '<span class="text-slate-400">No images</span>';
+  }
+
+  return images.map(img => 
+    `<img src="${img.url}" alt="Product" class="w-12 h-12 object-cover rounded inline-block mr-1">`
+  ).join('');
+}
+
+// Populate shipping information
+function funPopulateShippingInfo() {
+  const shippingContent = document.getElementById('shippingContent');
+  
+  if (currentOrder.shippingReceiverName) {
+    shippingContent.innerHTML = `
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label class="text-sm font-medium text-slate-600">Receiver Name</label>
+          <p class="text-base text-slate-900">${currentOrder.shippingReceiverName}</p>
+        </div>
+        <div>
+          <label class="text-sm font-medium text-slate-600">Street</label>
+          <p class="text-base text-slate-900">${currentOrder.shippingStreet || 'N/A'}</p>
+        </div>
+        <div>
+          <label class="text-sm font-medium text-slate-600">City</label>
+          <p class="text-base text-slate-900">${currentOrder.shippingCity || 'N/A'}</p>
+        </div>
+        <div>
+          <label class="text-sm font-medium text-slate-600">State</label>
+          <p class="text-base text-slate-900">${currentOrder.shippingState || 'N/A'}</p>
+        </div>
+        <div>
+          <label class="text-sm font-medium text-slate-600">Pin Code</label>
+          <p class="text-base text-slate-900">${currentOrder.shippingPinCode || 'N/A'}</p>
+        </div>
+      </div>
+    `;
+  } else {
+    shippingContent.innerHTML = '<p class="text-base text-slate-600">Same as Customer Address</p>';
+  }
+}
+
+// Populate status history
+function funPopulateStatusHistory(users) {
+  const historyList = document.getElementById('statusHistoryList');
+  
+  if (!currentOrder.statusHistory || currentOrder.statusHistory.length === 0) {
+    historyList.innerHTML = '<p class="text-slate-500">No status history available</p>';
+    return;
+  }
+
+  historyList.innerHTML = '';
+  
+  currentOrder.statusHistory.forEach(entry => {
+    const user = users.find(u => u.id === entry.updatedBy);
+    const userName = user ? user.fullName : 'Unknown User';
+    
+    const historyItem = document.createElement('div');
+    historyItem.className = 'border-l-4 border-indigo-200 pl-4 py-2';
+    historyItem.innerHTML = `
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="font-medium">${funGetStatusBadge(entry.status)}</span>
+          <span class="text-sm text-slate-600 ml-3">by ${userName}</span>
+        </div>
+        <span class="text-sm text-slate-500">${funFormatDate(entry.timestamp)}</span>
+      </div>
+    `;
+    historyList.appendChild(historyItem);
+  });
+}
+
+// Update action buttons based on status
+function funUpdateActionButtons() {
+  const markProcessedBtn = document.getElementById('markProcessedBtn');
+  const markCancelledBtn = document.getElementById('markCancelledBtn');
+  
+  // Show "Mark as Processed" only if status is unprocessed
+  if (currentOrder.status === 'unprocessed') {
+    markProcessedBtn.classList.remove('hidden');
+  } else {
+    markProcessedBtn.classList.add('hidden');
+  }
+  
+  // Hide "Mark as Cancelled" if already cancelled
+  if (currentOrder.status === 'cancelled') {
+    markCancelledBtn.classList.add('hidden');
+  } else {
+    markCancelledBtn.classList.remove('hidden');
+  }
+}
+
+// Navigation functions
+function funEditOrder() {
+  window.location.href = `edit_order.html?orderId=${currentOrder.id}`;
+}
+
+function funCopyOrder() {
+  window.location.href = `create_order.html?copyFrom=${currentOrder.id}`;
+}
+
+// Modal functions
+function funShowDispatchDateModal() {
+  const modal = document.getElementById('dispatchDateModal');
+  const dateInput = document.getElementById('newDispatchDate');
+  
+  // Pre-populate with current dispatch date
+  if (currentOrder.dispatchDate) {
+    const date = new Date(currentOrder.dispatchDate);
+    dateInput.value = date.toISOString().split('T')[0];
+  }
+  
+  modal.classList.remove('hidden');
+}
+
+function funCloseDispatchDateModal() {
+  document.getElementById('dispatchDateModal').classList.add('hidden');
+}
+
+function funUpdateDispatchDate() {
+  const newDate = document.getElementById('newDispatchDate').value;
+  if (!newDate) {
+    alert('Please select a date');
+    return;
+  }
+
+  try {
+    const orders = funGetDataSafely('orders');
+    const users = funGetDataSafely('users');
+    const currentUser = users.find(u => u.id === 'user_admin_001'); // Default admin
+    
+    const orderIndex = orders.findIndex(order => order.id === currentOrder.id);
+    if (orderIndex === -1) {
+      alert('Order not found');
+      return;
+    }
+
+    const now = new Date().toISOString();
+    
+    // Update order
+    orders[orderIndex].dispatchDate = new Date(newDate).toISOString();
+    orders[orderIndex].updatedAt = now;
+    orders[orderIndex].lastStatusUpdate = now;
+    
+    // Add to status history
+    orders[orderIndex].statusHistory.push({
+      status: currentOrder.status,
+      timestamp: now,
+      updatedBy: currentUser?.id || 'user_admin_001'
+    });
+
+    localStorage.setItem('orders', JSON.stringify(orders));
+    
+    funCloseDispatchDateModal();
+    location.reload(); // Refresh page to show updated data
+    
+  } catch (error) {
+    console.error('Error updating dispatch date:', error);
+    alert('Error updating dispatch date. Please try again.');
+  }
+}
+
+function funShowProcessedModal() {
+  document.getElementById('processedModal').classList.remove('hidden');
+}
+
+function funCloseProcessedModal() {
+  document.getElementById('processedModal').classList.add('hidden');
+}
+
+function funMarkAsProcessed() {
+  funUpdateOrderStatus('processed');
+}
+
+function funShowCancelledModal() {
+  document.getElementById('cancelledModal').classList.remove('hidden');
+}
+
+function funCloseCancelledModal() {
+  document.getElementById('cancelledModal').classList.add('hidden');
+}
+
+function funMarkAsCancelled() {
+  funUpdateOrderStatus('cancelled');
+}
+
+function funUpdateOrderStatus(newStatus) {
+  try {
+    const orders = funGetDataSafely('orders');
+    const users = funGetDataSafely('users');
+    const currentUser = users.find(u => u.id === 'user_admin_001'); // Default admin
+    
+    const orderIndex = orders.findIndex(order => order.id === currentOrder.id);
+    if (orderIndex === -1) {
+      alert('Order not found');
+      return;
+    }
+
+    const now = new Date().toISOString();
+    
+    // Update order
+    orders[orderIndex].status = newStatus;
+    orders[orderIndex].updatedAt = now;
+    orders[orderIndex].lastStatusUpdate = now;
+    
+    // Add to status history
+    orders[orderIndex].statusHistory.push({
+      status: newStatus,
+      timestamp: now,
+      updatedBy: currentUser?.id || 'user_admin_001'
+    });
+
+    localStorage.setItem('orders', JSON.stringify(orders));
+    
+    // Close modals
+    funCloseProcessedModal();
+    funCloseCancelledModal();
+    
+    location.reload(); // Refresh page to show updated data
+    
+  } catch (error) {
+    console.error('Error updating order status:', error);
+    alert('Error updating order status. Please try again.');
+  }
+}
+
+function funGeneratePDF() {
+  alert('PDF generation feature will be implemented in future version');
+}
+</script></body></html>

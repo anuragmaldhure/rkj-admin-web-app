@@ -1,0 +1,831 @@
+<html lang="en"><head>
+    <meta charset="UTF-8">
+    <title>Order Management Portal</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style type="text/tailwindcss">
+      @theme {
+        --color-primary: #4f46e5;
+        --color-primary-hover: #4338ca;
+        --color-primary-light: #eef2ff;
+        --color-secondary: #64748b;
+        --color-secondary-dark: #475569;
+        --color-accent: #f59e0b;
+        --color-background: #f8fafc;
+        --color-surface: #ffffff;
+        --color-neutral-border: #e2e8f0;
+        --color-neutral-on-background: #0f172a;
+        --color-neutral-on-surface: #1e293b;
+        --color-success: #10b981;
+        --color-success-light: #d1fae5;
+        --color-warning: #f59e0b;
+        --color-warning-light: #fef3c7;
+        --color-error: #ef4444;
+        --color-error-light: #fee2e2;
+        --color-info: #3b82f6;
+        --color-info-light: #dbeafe;
+
+        --header-height: 4rem;
+        --sidebar-width: 16rem;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      ::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+      }
+      ::-webkit-scrollbar-track {
+        background: #f1f1f1;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #cbd5e1;
+        border-radius: 4px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: #94a3b8;
+      }
+
+      .app-header {
+        height: var(--header-height);
+      }
+      .app-sidebar {
+        top: var(--header-height);
+        width: var(--sidebar-width);
+        height: calc(100vh - var(--header-height));
+        overflow-y: auto;
+        overflow-x: hidden;
+      }
+      .app-main {
+        margin-top: var(--header-height);
+        min-height: calc(100vh - var(--header-height));
+      }
+      @media (min-width: 768px) {
+        .app-main {
+          margin-left: var(--sidebar-width);
+        }
+      }
+
+      body.sidebar-open {
+        overflow: hidden;
+      }
+
+      @media (max-width: 767px) {
+        .app-sidebar {
+          left: calc(-1 * var(--sidebar-width));
+          transition: left 0.3s ease-in-out;
+        }
+        .app-sidebar.open {
+          left: 0;
+        }
+      }
+
+      .nav-link.active {
+        border-left: 3px solid var(--color-primary);
+        padding-left: calc(1rem - 3px);
+      }
+
+      .popover {
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(-8px);
+        transition: opacity 0.2s ease-in-out, transform 0.2s ease-in-out,
+          visibility 0.2s ease-in-out;
+      }
+      .popover.visible {
+        opacity: 1;
+        visibility: visible;
+        transform: translateY(0);
+      }
+
+      .sidebar-backdrop {
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 0.3s ease-in-out, visibility 0.3s ease-in-out;
+      }
+      .sidebar-backdrop.active {
+        opacity: 1;
+        visibility: visible;
+      }
+    </style>
+  <title>Supplier Details - Order Management Portal</title></head>
+  <body class="bg-slate-50 text-slate-900 overflow-x-hidden">
+    <header class="app-header fixed top-0 left-0 right-0 bg-white border-b border-slate-200 z-40">
+      <div class="h-full max-w-[1920px] mx-auto px-4 md:px-6 flex justify-between items-center">
+        <div class="flex items-center gap-3">
+          <button id="mobileMenuToggle" class="flex items-center justify-center w-10 h-10 rounded-md text-slate-500 hover:bg-slate-100 hover:text-slate-900 transition-all duration-200 cursor-pointer border-0 bg-transparent md:hidden focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600 focus-visible:outline-offset-2" aria-label="Toggle navigation menu" aria-expanded="false">
+            <i data-lucide="menu" class="w-6 h-6"></i>
+          </button>
+
+          <div class="flex items-center gap-3">
+            <div class="w-8 h-8 bg-indigo-600 rounded-lg flex items-center justify-center">
+              <svg viewBox="0 0 400 400" width="20" height="20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="56" y="56" width="288" height="288" rx="32" fill="none" stroke="#ffffff" stroke-width="20"></rect>
+                <rect x="106" y="114" width="188" height="32" rx="8" fill="#ffffff"></rect>
+                <rect x="106" y="176" width="160" height="32" rx="8" fill="#ffffff"></rect>
+                <rect x="106" y="238" width="100" height="32" rx="8" fill="#ffffff"></rect>
+                <circle cx="313" cy="130" r="8" fill="#f59e0b"></circle>
+              </svg>
+            </div>
+            <h1 class="text-lg md:text-xl font-bold text-slate-900">
+              Order Management
+            </h1>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 md:gap-3">
+          <button id="userProfileButton" class="flex items-center gap-3 px-3 py-2 rounded-lg border border-transparent hover:bg-slate-50 hover:border-slate-200 transition-all duration-200 cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600 focus-visible:outline-offset-2" aria-label="User profile menu" aria-expanded="false" aria-haspopup="true">
+            <div id="userAvatar" class="w-8 h-8 bg-indigo-600 text-white rounded-full flex items-center justify-center text-sm font-semibold shrink-0"></div>
+            <div class="hidden sm:flex flex-col items-start">
+              <div id="userName" class="text-sm font-medium text-slate-900"></div>
+            </div>
+            <i data-lucide="chevron-down" class="w-4 h-4 text-slate-500 hidden sm:block"></i>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div id="userProfilePopover" class="popover absolute top-[4.5rem] right-4 md:right-6 w-72 bg-white border border-slate-200 rounded-lg shadow-xl z-50" role="dialog" aria-labelledby="popoverUserName" data-portal="body">
+      <div class="p-4">
+        <div class="flex items-center gap-3 pb-3 mb-3 border-b border-slate-100">
+          <div id="popoverUserAvatar" class="w-8 h-8 bg-indigo-600 text-white rounded-full flex items-center justify-center text-sm font-semibold shrink-0"></div>
+          <div class="flex-1 min-w-0">
+            <div id="popoverUserName" class="font-semibold text-slate-900 truncate"></div>
+            <div id="popoverUserEmail" class="text-xs text-slate-500 truncate"></div>
+          </div>
+        </div>
+
+        <div class="space-y-1">
+          <button id="signOutButton" class="w-full flex items-center gap-3 px-3 py-2 text-sm font-medium text-red-500 hover:bg-red-50 rounded-md transition-all duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600 focus-visible:outline-offset-2">
+            <i data-lucide="log-out" class="w-4 h-4"></i>
+            Sign Out
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div id="sidebarBackdrop" class="sidebar-backdrop fixed inset-0 bg-black/50 z-20 md:hidden" style="top: var(--header-height)"></div>
+
+    <aside id="sidebar" class="app-sidebar fixed left-0 bg-white border-r border-slate-200 overflow-y-auto z-30 transition-transform duration-300 ease-in-out">
+      <nav class="p-4" role="navigation" aria-label="Main navigation">
+        <div class="py-6 border-b border-slate-100 first:pt-0 last:border-b-0">
+          <div class="px-4 pb-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
+            Main
+          </div>
+          <div class="space-y-1">
+            <a href="dashboard.html" class="nav-link flex items-center gap-3 px-4 py-3 text-sm font-medium text-slate-700 hover:bg-slate-100 hover:text-indigo-600 rounded-lg transition-all duration-200 no-underline active bg-indigo-50 text-indigo-600" data-page="dashboard">
+              <i data-lucide="home" class="w-5 h-5"></i>
+              <span>Dashboard</span>
+            </a>
+            <a href="orders_list.html" class="nav-link flex items-center gap-3 px-4 py-3 text-sm font-medium text-slate-700 hover:bg-slate-100 hover:text-indigo-600 rounded-lg transition-all duration-200 no-underline" data-page="orders_list">
+              <i data-lucide="package" class="w-5 h-5"></i>
+              <span>Orders</span>
+            </a>
+            <a href="pending_orders.html" class="nav-link flex items-center gap-3 px-4 py-3 text-sm font-medium text-slate-700 hover:bg-slate-100 hover:text-indigo-600 rounded-lg transition-all duration-200 no-underline" data-page="pending_orders">
+              <i data-lucide="clock" class="w-5 h-5"></i>
+              <span>Pending Orders</span>
+            </a>
+            <a href="entity_management.html" class="nav-link flex items-center gap-3 px-4 py-3 text-sm font-medium text-slate-700 hover:bg-slate-100 hover:text-indigo-600 rounded-lg transition-all duration-200 no-underline" data-page="entity_management">
+              <i data-lucide="users" class="w-5 h-5"></i>
+              <span>Entity Management</span>
+            </a>
+            <a href="item_master_list.html" class="nav-link flex items-center gap-3 px-4 py-3 text-sm font-medium text-slate-700 hover:bg-slate-100 hover:text-indigo-600 rounded-lg transition-all duration-200 no-underline" data-page="item_master_list">
+              <i data-lucide="box" class="w-5 h-5"></i>
+              <span>Item Master</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="py-6 border-b border-slate-100 last:border-b-0">
+          <div class="px-4 pb-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
+            Quick Actions
+          </div>
+          <div class="space-y-1">
+            <a href="create_order.html" class="nav-link flex items-center gap-3 px-4 py-3 text-sm font-medium text-slate-700 hover:bg-slate-100 hover:text-indigo-600 rounded-lg transition-all duration-200 no-underline" data-page="create_order">
+              <i data-lucide="plus-circle" class="w-5 h-5"></i>
+              <span>Create Order</span>
+            </a>
+          </div>
+        </div>
+      </nav>
+    </aside>
+
+    <main class="app-main p-6" id="pageContent" role="main"><nav class="flex items-center space-x-2 text-sm text-gray-600 mb-6" aria-label="Breadcrumb">
+  <a href="dashboard.html" class="hover:text-gray-900">Home</a>
+  <i data-lucide="chevron-right" class="w-4 h-4"></i>
+  <a href="entity_management.html?tab=suppliers" class="hover:text-gray-900">Entity Management</a>
+  <i data-lucide="chevron-right" class="w-4 h-4"></i>
+  <span class="text-gray-900 font-medium">Supplier Details</span>
+</nav>
+
+<!-- Back Button -->
+<button onclick="funNavigateBack()" class="inline-flex items-center text-gray-600 hover:text-gray-900 mb-4 transition-colors">
+  <i data-lucide="arrow-left" class="w-4 h-4 mr-2"></i>
+  Back
+</button>
+
+<!-- Page Title -->
+<div class="flex items-center justify-between mb-6">
+  <h1 class="text-2xl font-bold text-gray-900">Supplier Details</h1>
+  <button onclick="funEditSupplier()" class="inline-flex items-center px-4 py-2 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700 transition-colors">
+    <i data-lucide="edit" class="w-4 h-4 mr-2"></i>
+    Edit Supplier
+  </button>
+</div>
+
+<!-- Supplier Details Content -->
+<div class="bg-white rounded-xl shadow-sm border border-slate-200">
+  <div class="p-6">
+    <!-- Basic Information Section -->
+    <div class="mb-8">
+      <h2 class="text-lg font-semibold text-slate-900 mb-4 flex items-center">
+        <i data-lucide="info" class="w-5 h-5 mr-2 text-indigo-600"></i>
+        Basic Information
+      </h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div>
+          <label class="text-sm font-medium text-slate-700 block mb-1">Custom ID</label>
+          <p id="supplierCustomId" class="text-sm text-slate-900">-</p>
+        </div>
+        <div>
+          <label class="text-sm font-medium text-slate-700 block mb-1">Name</label>
+          <p id="supplierName" class="text-sm text-slate-900">-</p>
+        </div>
+        <div>
+          <label class="text-sm font-medium text-slate-700 block mb-1">Status</label>
+          <span id="supplierStatus" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium">
+            -
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Contact Details Section -->
+    <div class="mb-8 pt-8 border-t border-slate-200">
+      <h2 class="text-lg font-semibold text-slate-900 mb-4 flex items-center">
+        <i data-lucide="phone" class="w-5 h-5 mr-2 text-indigo-600"></i>
+        Contact Details
+      </h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div>
+          <label class="text-sm font-medium text-slate-700 block mb-1">Phone Number</label>
+          <p id="supplierPhone" class="text-sm text-slate-900">-</p>
+        </div>
+        <div>
+          <label class="text-sm font-medium text-slate-700 block mb-1">Email Address</label>
+          <p id="supplierEmail" class="text-sm text-slate-900">-</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Address Section -->
+    <div class="mb-8 pt-8 border-t border-slate-200">
+      <h2 class="text-lg font-semibold text-slate-900 mb-4 flex items-center">
+        <i data-lucide="map-pin" class="w-5 h-5 mr-2 text-indigo-600"></i>
+        Address
+      </h2>
+      <div>
+        <label class="text-sm font-medium text-slate-700 block mb-1">Full Address</label>
+        <p id="supplierAddress" class="text-sm text-slate-900 leading-relaxed">-</p>
+      </div>
+    </div>
+
+    <!-- Business Details Section -->
+    <div class="mb-8 pt-8 border-t border-slate-200">
+      <h2 class="text-lg font-semibold text-slate-900 mb-4 flex items-center">
+        <i data-lucide="building" class="w-5 h-5 mr-2 text-indigo-600"></i>
+        Business Details
+      </h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div>
+          <label class="text-sm font-medium text-slate-700 block mb-1">GST Number</label>
+          <p id="supplierGstNumber" class="text-sm text-slate-900">-</p>
+        </div>
+        <div>
+          <label class="text-sm font-medium text-slate-700 block mb-1">MSME Number</label>
+          <p id="supplierMsmeNumber" class="text-sm text-slate-900">-</p>
+        </div>
+        <div>
+          <label class="text-sm font-medium text-slate-700 block mb-1">Business Type</label>
+          <p id="supplierBusinessType" class="text-sm text-slate-900">-</p>
+        </div>
+        <div>
+          <label class="text-sm font-medium text-slate-700 block mb-1">Preferred Payment Dhara</label>
+          <p id="supplierPaymentDhara" class="text-sm text-slate-900">-</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bank Details Section -->
+    <div class="mb-8 pt-8 border-t border-slate-200">
+      <h2 class="text-lg font-semibold text-slate-900 mb-4 flex items-center">
+        <i data-lucide="credit-card" class="w-5 h-5 mr-2 text-indigo-600"></i>
+        Bank Details
+      </h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div>
+          <label class="text-sm font-medium text-slate-700 block mb-1">Bank Name</label>
+          <p id="supplierBankName" class="text-sm text-slate-900">-</p>
+        </div>
+        <div>
+          <label class="text-sm font-medium text-slate-700 block mb-1">Branch Name</label>
+          <p id="supplierBranchName" class="text-sm text-slate-900">-</p>
+        </div>
+        <div>
+          <label class="text-sm font-medium text-slate-700 block mb-1">Account Number</label>
+          <p id="supplierAccountNumber" class="text-sm text-slate-900">-</p>
+        </div>
+        <div>
+          <label class="text-sm font-medium text-slate-700 block mb-1">IFSC Code</label>
+          <p id="supplierIfscCode" class="text-sm text-slate-900">-</p>
+        </div>
+        <div>
+          <label class="text-sm font-medium text-slate-700 block mb-1">Branch Code</label>
+          <p id="supplierBranchCode" class="text-sm text-slate-900">-</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Activity Summary Section -->
+    <div class="pt-8 border-t border-slate-200">
+      <h2 class="text-lg font-semibold text-slate-900 mb-4 flex items-center">
+        <i data-lucide="activity" class="w-5 h-5 mr-2 text-indigo-600"></i>
+        Activity Summary
+      </h2>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div>
+          <label class="text-sm font-medium text-slate-700 block mb-1">Total Orders</label>
+          <p id="supplierTotalOrders" class="text-lg font-semibold text-slate-900">-</p>
+        </div>
+        <div>
+          <label class="text-sm font-medium text-slate-700 block mb-1">Last Order Date</label>
+          <p id="supplierLastOrderDate" class="text-sm text-slate-900">-</p>
+        </div>
+        <div>
+          <label class="text-sm font-medium text-slate-700 block mb-1">Account Created</label>
+          <p id="supplierCreatedAt" class="text-sm text-slate-900">-</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</main>
+
+    <script src="app.js"></script>
+    <script src="app_data.js"></script>
+    <script id="container-script">
+      (function () {
+        const TemplateUtils = (window.TemplateUtils =
+          window.TemplateUtils || {});
+
+        TemplateUtils.UserUtils =
+          TemplateUtils.UserUtils ||
+          (function createUserUtils() {
+            return {
+              getCurrentUser() {
+                try {
+                  let currentUserId = localStorage.getItem("currentUserId");
+                  if (!currentUserId) {
+                    localStorage.setItem("currentUserId", "user_admin_001");
+                    currentUserId = "user_admin_001";
+                  }
+
+                  const users = JSON.parse(localStorage.getItem("users") || "[]");
+                  return users.find(user => user.id === currentUserId) || null;
+                } catch (error) {
+                  console.error("Error retrieving user data:", error);
+                  return null;
+                }
+              },
+              signOut() {
+                try {
+                  localStorage.removeItem("currentUserId");
+                  window.location.reload();
+                } catch (error) {
+                  console.error("Error signing out:", error);
+                }
+              },
+              getUserDisplayName(user) {
+                if (!user) return "Guest";
+                return user.firstName && user.lastName
+                  ? `${user.firstName} ${user.lastName}`
+                  : user.firstName || user.lastName || "User";
+              },
+              getUserInitials(user) {
+                if (!user) return "?";
+                const first = user.firstName?.charAt(0) || "";
+                const last = user.lastName?.charAt(0) || "";
+                return (first + last).toUpperCase() || "U";
+              },
+            };
+          })();
+
+        if (TemplateUtils.__bootstrapped) {
+          if (typeof window.lucide?.createIcons === "function") {
+            window.lucide.createIcons();
+          }
+          return;
+        }
+
+        TemplateUtils.__bootstrapped = true;
+
+        const state = {
+          popoverVisible: false,
+          sidebarOpen: false,
+          resizeTimer: null,
+          observerFrame: null,
+          refs: {},
+        };
+
+        function ready(fn) {
+          if (document.readyState === "loading") {
+            document.addEventListener("DOMContentLoaded", fn, { once: true });
+          } else if (typeof queueMicrotask === "function") {
+            queueMicrotask(fn);
+          } else {
+            Promise.resolve().then(fn);
+          }
+        }
+
+        function safeLucide(callback) {
+          if (typeof window.lucide?.createIcons === "function") {
+            callback();
+          }
+        }
+
+        function cacheRefs() {
+          state.refs = {
+            userProfileButton: document.getElementById("userProfileButton"),
+            userProfilePopover: document.getElementById("userProfilePopover"),
+            userAvatar: document.getElementById("userAvatar"),
+            userName: document.getElementById("userName"),
+            popoverUserAvatar: document.getElementById("popoverUserAvatar"),
+            popoverUserName: document.getElementById("popoverUserName"),
+            popoverUserEmail: document.getElementById("popoverUserEmail"),
+            signOutButton: document.getElementById("signOutButton"),
+            mobileMenuToggle: document.getElementById("mobileMenuToggle"),
+            sidebar: document.getElementById("sidebar"),
+            sidebarBackdrop: document.getElementById("sidebarBackdrop"),
+            navLinks: document.querySelectorAll(".nav-link"),
+            pageContent: document.getElementById("pageContent"),
+          };
+        }
+
+        function initializeUserProfile() {
+          const { userAvatar, userName } = state.refs;
+          if (!userAvatar || !userName) return;
+
+          const currentUser = TemplateUtils.UserUtils.getCurrentUser();
+          if (currentUser) {
+            userAvatar.textContent =
+              TemplateUtils.UserUtils.getUserInitials(currentUser);
+            userName.textContent =
+              TemplateUtils.UserUtils.getUserDisplayName(currentUser);
+          } else {
+            userAvatar.textContent = "?";
+            userName.textContent = "Guest";
+          }
+        }
+
+        function populatePopover() {
+          const currentUser = TemplateUtils.UserUtils.getCurrentUser();
+          const { popoverUserAvatar, popoverUserName, popoverUserEmail } =
+            state.refs;
+          if (!popoverUserAvatar || !popoverUserName || !popoverUserEmail)
+            return;
+
+          if (currentUser) {
+            popoverUserAvatar.textContent =
+              TemplateUtils.UserUtils.getUserInitials(currentUser);
+            popoverUserName.textContent =
+              TemplateUtils.UserUtils.getUserDisplayName(currentUser);
+            popoverUserEmail.textContent = currentUser.email || "No email";
+          } else {
+            popoverUserAvatar.textContent = "?";
+            popoverUserName.textContent = "Guest";
+            popoverUserEmail.textContent = "Not logged in";
+          }
+        }
+
+        function toggleUserPopover(forceClose = false) {
+          const { userProfilePopover, userProfileButton } = state.refs;
+          if (!userProfilePopover || !userProfileButton) return;
+
+          const shouldOpen = forceClose ? false : !state.popoverVisible;
+          if (shouldOpen) {
+            populatePopover();
+            userProfilePopover.classList.add("visible");
+            userProfileButton.setAttribute("aria-expanded", "true");
+            state.popoverVisible = true;
+            const firstButton = userProfilePopover.querySelector("button");
+            if (firstButton) {
+              setTimeout(() => firstButton.focus(), 50);
+            }
+          } else {
+            userProfilePopover.classList.remove("visible");
+            userProfileButton.setAttribute("aria-expanded", "false");
+            state.popoverVisible = false;
+          }
+        }
+
+        function hideUserPopover() {
+          if (state.popoverVisible) {
+            toggleUserPopover(true);
+          }
+        }
+
+        function toggleMobileSidebar(forceClose = false) {
+          const { sidebar, sidebarBackdrop, mobileMenuToggle } = state.refs;
+          if (!sidebar || !sidebarBackdrop || !mobileMenuToggle) return;
+
+          const shouldOpen = forceClose ? false : !state.sidebarOpen;
+          state.sidebarOpen = shouldOpen;
+
+          sidebar.classList.toggle("open", shouldOpen);
+          sidebarBackdrop.classList.toggle("active", shouldOpen);
+          document.body.classList.toggle("sidebar-open", shouldOpen);
+          mobileMenuToggle.setAttribute(
+            "aria-expanded",
+            shouldOpen ? "true" : "false"
+          );
+        }
+
+        function closeMobileSidebar() {
+          if (state.sidebarOpen) {
+            toggleMobileSidebar(true);
+          }
+        }
+
+        function setActiveNavLink(pageId) {
+          if (!pageId) return;
+          const { navLinks } = state.refs;
+          navLinks?.forEach((link) => {
+            if (link.dataset.page === pageId) {
+              link.classList.add("active", "bg-indigo-50", "text-indigo-600");
+            } else {
+              link.classList.remove("active", "bg-indigo-50", "text-indigo-600");
+            }
+          });
+        }
+
+        TemplateUtils.setActiveNavLink = setActiveNavLink;
+        TemplateUtils.closeMobileSidebar = closeMobileSidebar;
+
+        function handleDocumentClick(event) {
+          const { userProfilePopover, userProfileButton } = state.refs;
+          if (
+            state.popoverVisible &&
+            userProfilePopover &&
+            userProfileButton &&
+            !userProfilePopover.contains(event.target) &&
+            !userProfileButton.contains(event.target)
+          ) {
+            hideUserPopover();
+          }
+        }
+
+        function handleKeydown(event) {
+          if (event.key !== "Escape") return;
+          if (state.popoverVisible) {
+            hideUserPopover();
+            state.refs.userProfileButton?.focus();
+          }
+          if (state.sidebarOpen) {
+            closeMobileSidebar();
+            state.refs.mobileMenuToggle?.focus();
+          }
+        }
+
+        function handleResize() {
+          clearTimeout(state.resizeTimer);
+          state.resizeTimer = setTimeout(() => {
+            if (window.innerWidth >= 768) {
+              closeMobileSidebar();
+            }
+          }, 200);
+        }
+
+        function bindEvents() {
+          const {
+            userProfileButton,
+            mobileMenuToggle,
+            sidebarBackdrop,
+            signOutButton,
+            navLinks,
+          } = state.refs;
+
+          userProfileButton?.addEventListener("click", (event) => {
+            event.stopPropagation();
+            toggleUserPopover();
+          });
+
+          mobileMenuToggle?.addEventListener("click", (event) => {
+            event.stopPropagation();
+            toggleMobileSidebar();
+          });
+
+          sidebarBackdrop?.addEventListener("click", () =>
+            closeMobileSidebar()
+          );
+
+          signOutButton?.addEventListener("click", () => {
+            if (confirm("Are you sure you want to sign out?")) {
+              TemplateUtils.UserUtils.signOut();
+            }
+          });
+
+          navLinks?.forEach((link) => {
+            link.addEventListener("click", () => closeMobileSidebar());
+          });
+
+          document.addEventListener("click", handleDocumentClick);
+          document.addEventListener("keydown", handleKeydown);
+          window.addEventListener("resize", handleResize);
+        }
+
+        function initializePortalTargets() {
+          document.querySelectorAll('[data-portal="body"]').forEach((node) => {
+            if (node.parentElement !== document.body) {
+              document.body.appendChild(node);
+            }
+          });
+        }
+
+        function observePageContent() {
+          const { pageContent } = state.refs;
+          if (!pageContent || typeof MutationObserver !== "function") return;
+
+          const observer = new MutationObserver(() => {
+            if (state.observerFrame) return;
+            state.observerFrame = requestAnimationFrame(() => {
+              state.observerFrame = null;
+              safeLucide(() => window.lucide.createIcons());
+            });
+          });
+
+          observer.observe(pageContent, { childList: true, subtree: true });
+          state.observer = observer;
+        }
+
+        function bootstrap() {
+          cacheRefs();
+          initializePortalTargets();
+          initializeUserProfile();
+          bindEvents();
+          safeLucide(() => window.lucide.createIcons());
+          observePageContent();
+        }
+
+        ready(bootstrap);
+      })();
+    </script>
+  
+
+<script>
+// Utility function to get URL parameters
+function funGetURLParameter(name) {
+  const urlParams = new URLSearchParams(window.location.search);
+  return urlParams.get(name);
+}
+
+// Utility function to safely get data from localStorage
+function funGetDataSafely(key) {
+  try {
+    const data = localStorage.getItem(key);
+    return data ? JSON.parse(data) : [];
+  } catch (error) {
+    console.error(`Error parsing ${key}:`, error);
+    return [];
+  }
+}
+
+// Utility function to format date
+function funFormatDate(dateString) {
+  if (!dateString) return 'Not available';
+  try {
+    const date = new Date(dateString);
+    return date.toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric'
+    });
+  } catch (error) {
+    return 'Invalid date';
+  }
+}
+
+// Utility function to format address
+function funFormatAddress(address) {
+  if (!address) return 'Not provided';
+  
+  const parts = [];
+  if (address.street) parts.push(address.street);
+  if (address.city) parts.push(address.city);
+  if (address.state) parts.push(address.state);
+  if (address.pincode) parts.push(address.pincode);
+  
+  return parts.length > 0 ? parts.join(', ') : 'Not provided';
+}
+
+// Function to update element content safely
+function funUpdateElement(id, content) {
+  const element = document.getElementById(id);
+  if (element) {
+    element.textContent = content || 'Not provided';
+  }
+}
+
+// Function to set status badge
+function funSetStatusBadge(isActive) {
+  const statusElement = document.getElementById('supplierStatus');
+  if (!statusElement) return;
+  
+  if (isActive) {
+    statusElement.textContent = 'Active';
+    statusElement.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800';
+  } else {
+    statusElement.textContent = 'Inactive';
+    statusElement.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800';
+  }
+}
+
+// Function to load and display supplier details
+function funLoadSupplierDetails() {
+  const supplierId = funGetURLParameter('supplierId');
+  
+  if (!supplierId) {
+    alert('No supplier ID provided');
+    funNavigateBack();
+    return;
+  }
+
+  const suppliers = funGetDataSafely('suppliers');
+  const supplier = suppliers.find(s => s.id === supplierId);
+  
+  if (!supplier) {
+    alert('Supplier not found');
+    funNavigateBack();
+    return;
+  }
+
+  // Update page title with supplier name
+  document.title = `${supplier.name || 'Supplier'} Details - Order Management Portal`;
+
+  // Basic Information
+  funUpdateElement('supplierCustomId', supplier.customId || 'Not assigned');
+  funUpdateElement('supplierName', supplier.name);
+  funSetStatusBadge(supplier.isActive);
+
+  // Contact Details
+  funUpdateElement('supplierPhone', supplier.phone);
+  funUpdateElement('supplierEmail', supplier.email);
+
+  // Address
+  funUpdateElement('supplierAddress', funFormatAddress(supplier.address));
+
+  // Business Details
+  funUpdateElement('supplierGstNumber', supplier.gstNumber);
+  funUpdateElement('supplierMsmeNumber', supplier.msmeNumber);
+  funUpdateElement('supplierBusinessType', supplier.businessType);
+  funUpdateElement('supplierPaymentDhara', supplier.prefferedPaymentDhara?.toString());
+
+  // Bank Details
+  funUpdateElement('supplierBankName', supplier.bankName);
+  funUpdateElement('supplierBranchName', supplier.branchName);
+  funUpdateElement('supplierAccountNumber', supplier.accountNumber);
+  funUpdateElement('supplierIfscCode', supplier.ifscCode);
+  funUpdateElement('supplierBranchCode', supplier.branchCode);
+
+  // Activity Summary
+  funUpdateElement('supplierTotalOrders', supplier.totalOrders?.toString() || '0');
+  funUpdateElement('supplierLastOrderDate', funFormatDate(supplier.lastOrderDate));
+  funUpdateElement('supplierCreatedAt', funFormatDate(supplier.createdAt));
+}
+
+// Function to navigate back
+function funNavigateBack() {
+  window.location.href = 'entity_management.html?tab=suppliers';
+}
+
+// Function to edit supplier
+function funEditSupplier() {
+  const supplierId = funGetURLParameter('supplierId');
+  if (supplierId) {
+    window.location.href = `edit_supplier.html?supplierId=${supplierId}`;
+  }
+}
+
+// Initialize page when DOM is ready
+document.addEventListener('DOMContentLoaded', function() {
+  funLoadSupplierDetails();
+  
+  // Set active navigation
+  if (typeof TemplateUtils !== 'undefined' && TemplateUtils.setActiveNavLink) {
+    TemplateUtils.setActiveNavLink('entity_management');
+  }
+});
+</script></body></html>

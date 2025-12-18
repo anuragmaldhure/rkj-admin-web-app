@@ -1,0 +1,1080 @@
+<html lang="en"><head>
+    <meta charset="UTF-8">
+    <title>Order Management Portal</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style type="text/tailwindcss">
+      @theme {
+        --color-primary: #4f46e5;
+        --color-primary-hover: #4338ca;
+        --color-primary-light: #eef2ff;
+        --color-secondary: #64748b;
+        --color-secondary-dark: #475569;
+        --color-accent: #f59e0b;
+        --color-background: #f8fafc;
+        --color-surface: #ffffff;
+        --color-neutral-border: #e2e8f0;
+        --color-neutral-on-background: #0f172a;
+        --color-neutral-on-surface: #1e293b;
+        --color-success: #10b981;
+        --color-success-light: #d1fae5;
+        --color-warning: #f59e0b;
+        --color-warning-light: #fef3c7;
+        --color-error: #ef4444;
+        --color-error-light: #fee2e2;
+        --color-info: #3b82f6;
+        --color-info-light: #dbeafe;
+
+        --header-height: 4rem;
+        --sidebar-width: 16rem;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      ::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+      }
+      ::-webkit-scrollbar-track {
+        background: #f1f1f1;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #cbd5e1;
+        border-radius: 4px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: #94a3b8;
+      }
+
+      .app-header {
+        height: var(--header-height);
+      }
+      .app-sidebar {
+        top: var(--header-height);
+        width: var(--sidebar-width);
+        height: calc(100vh - var(--header-height));
+        overflow-y: auto;
+        overflow-x: hidden;
+      }
+      .app-main {
+        margin-top: var(--header-height);
+        min-height: calc(100vh - var(--header-height));
+      }
+      @media (min-width: 768px) {
+        .app-main {
+          margin-left: var(--sidebar-width);
+        }
+      }
+
+      body.sidebar-open {
+        overflow: hidden;
+      }
+
+      @media (max-width: 767px) {
+        .app-sidebar {
+          left: calc(-1 * var(--sidebar-width));
+          transition: left 0.3s ease-in-out;
+        }
+        .app-sidebar.open {
+          left: 0;
+        }
+      }
+
+      .nav-link.active {
+        border-left: 3px solid var(--color-primary);
+        padding-left: calc(1rem - 3px);
+      }
+
+      .popover {
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(-8px);
+        transition: opacity 0.2s ease-in-out, transform 0.2s ease-in-out,
+          visibility 0.2s ease-in-out;
+      }
+      .popover.visible {
+        opacity: 1;
+        visibility: visible;
+        transform: translateY(0);
+      }
+
+      .sidebar-backdrop {
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 0.3s ease-in-out, visibility 0.3s ease-in-out;
+      }
+      .sidebar-backdrop.active {
+        opacity: 1;
+        visibility: visible;
+      }
+    </style>
+  <title>Agent Details - Order Management Portal</title></head>
+  <body class="bg-slate-50 text-slate-900 overflow-x-hidden">
+    <header class="app-header fixed top-0 left-0 right-0 bg-white border-b border-slate-200 z-40">
+      <div class="h-full max-w-[1920px] mx-auto px-4 md:px-6 flex justify-between items-center">
+        <div class="flex items-center gap-3">
+          <button id="mobileMenuToggle" class="flex items-center justify-center w-10 h-10 rounded-md text-slate-500 hover:bg-slate-100 hover:text-slate-900 transition-all duration-200 cursor-pointer border-0 bg-transparent md:hidden focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600 focus-visible:outline-offset-2" aria-label="Toggle navigation menu" aria-expanded="false">
+            <i data-lucide="menu" class="w-6 h-6"></i>
+          </button>
+
+          <div class="flex items-center gap-3">
+            <div class="w-8 h-8 bg-indigo-600 rounded-lg flex items-center justify-center">
+              <svg viewBox="0 0 400 400" width="20" height="20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="56" y="56" width="288" height="288" rx="32" fill="none" stroke="#ffffff" stroke-width="20"></rect>
+                <rect x="106" y="114" width="188" height="32" rx="8" fill="#ffffff"></rect>
+                <rect x="106" y="176" width="160" height="32" rx="8" fill="#ffffff"></rect>
+                <rect x="106" y="238" width="100" height="32" rx="8" fill="#ffffff"></rect>
+                <circle cx="313" cy="130" r="8" fill="#f59e0b"></circle>
+              </svg>
+            </div>
+            <h1 class="text-lg md:text-xl font-bold text-slate-900">
+              Order Management
+            </h1>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 md:gap-3">
+          <button id="userProfileButton" class="flex items-center gap-3 px-3 py-2 rounded-lg border border-transparent hover:bg-slate-50 hover:border-slate-200 transition-all duration-200 cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600 focus-visible:outline-offset-2" aria-label="User profile menu" aria-expanded="false" aria-haspopup="true">
+            <div id="userAvatar" class="w-8 h-8 bg-indigo-600 text-white rounded-full flex items-center justify-center text-sm font-semibold shrink-0"></div>
+            <div class="hidden sm:flex flex-col items-start">
+              <div id="userName" class="text-sm font-medium text-slate-900"></div>
+            </div>
+            <i data-lucide="chevron-down" class="w-4 h-4 text-slate-500 hidden sm:block"></i>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div id="userProfilePopover" class="popover absolute top-[4.5rem] right-4 md:right-6 w-72 bg-white border border-slate-200 rounded-lg shadow-xl z-50" role="dialog" aria-labelledby="popoverUserName" data-portal="body">
+      <div class="p-4">
+        <div class="flex items-center gap-3 pb-3 mb-3 border-b border-slate-100">
+          <div id="popoverUserAvatar" class="w-8 h-8 bg-indigo-600 text-white rounded-full flex items-center justify-center text-sm font-semibold shrink-0"></div>
+          <div class="flex-1 min-w-0">
+            <div id="popoverUserName" class="font-semibold text-slate-900 truncate"></div>
+            <div id="popoverUserEmail" class="text-xs text-slate-500 truncate"></div>
+          </div>
+        </div>
+
+        <div class="space-y-1">
+          <button id="signOutButton" class="w-full flex items-center gap-3 px-3 py-2 text-sm font-medium text-red-500 hover:bg-red-50 rounded-md transition-all duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600 focus-visible:outline-offset-2">
+            <i data-lucide="log-out" class="w-4 h-4"></i>
+            Sign Out
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div id="sidebarBackdrop" class="sidebar-backdrop fixed inset-0 bg-black/50 z-20 md:hidden" style="top: var(--header-height)"></div>
+
+    <aside id="sidebar" class="app-sidebar fixed left-0 bg-white border-r border-slate-200 overflow-y-auto z-30 transition-transform duration-300 ease-in-out">
+      <nav class="p-4" role="navigation" aria-label="Main navigation">
+        <div class="py-6 border-b border-slate-100 first:pt-0 last:border-b-0">
+          <div class="px-4 pb-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
+            Main
+          </div>
+          <div class="space-y-1">
+            <a href="dashboard.html" class="nav-link flex items-center gap-3 px-4 py-3 text-sm font-medium text-slate-700 hover:bg-slate-100 hover:text-indigo-600 rounded-lg transition-all duration-200 no-underline active bg-indigo-50 text-indigo-600" data-page="dashboard">
+              <i data-lucide="home" class="w-5 h-5"></i>
+              <span>Dashboard</span>
+            </a>
+            <a href="orders_list.html" class="nav-link flex items-center gap-3 px-4 py-3 text-sm font-medium text-slate-700 hover:bg-slate-100 hover:text-indigo-600 rounded-lg transition-all duration-200 no-underline" data-page="orders_list">
+              <i data-lucide="package" class="w-5 h-5"></i>
+              <span>Orders</span>
+            </a>
+            <a href="pending_orders.html" class="nav-link flex items-center gap-3 px-4 py-3 text-sm font-medium text-slate-700 hover:bg-slate-100 hover:text-indigo-600 rounded-lg transition-all duration-200 no-underline" data-page="pending_orders">
+              <i data-lucide="clock" class="w-5 h-5"></i>
+              <span>Pending Orders</span>
+            </a>
+            <a href="entity_management.html" class="nav-link flex items-center gap-3 px-4 py-3 text-sm font-medium text-slate-700 hover:bg-slate-100 hover:text-indigo-600 rounded-lg transition-all duration-200 no-underline" data-page="entity_management">
+              <i data-lucide="users" class="w-5 h-5"></i>
+              <span>Entity Management</span>
+            </a>
+            <a href="item_master_list.html" class="nav-link flex items-center gap-3 px-4 py-3 text-sm font-medium text-slate-700 hover:bg-slate-100 hover:text-indigo-600 rounded-lg transition-all duration-200 no-underline" data-page="item_master_list">
+              <i data-lucide="box" class="w-5 h-5"></i>
+              <span>Item Master</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="py-6 border-b border-slate-100 last:border-b-0">
+          <div class="px-4 pb-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
+            Quick Actions
+          </div>
+          <div class="space-y-1">
+            <a href="create_order.html" class="nav-link flex items-center gap-3 px-4 py-3 text-sm font-medium text-slate-700 hover:bg-slate-100 hover:text-indigo-600 rounded-lg transition-all duration-200 no-underline" data-page="create_order">
+              <i data-lucide="plus-circle" class="w-5 h-5"></i>
+              <span>Create Order</span>
+            </a>
+          </div>
+        </div>
+      </nav>
+    </aside>
+
+    <main class="app-main p-6" id="pageContent" role="main"><nav class="flex items-center space-x-2 text-sm text-gray-600 mb-6" aria-label="Breadcrumb">
+  <a href="dashboard.html" class="hover:text-gray-900">Home</a>
+  <i data-lucide="chevron-right" class="w-4 h-4"></i>
+  <a href="entity_management.html?tab=agents" class="hover:text-gray-900">Entity Management</a>
+  <i data-lucide="chevron-right" class="w-4 h-4"></i>
+  <span class="text-gray-900 font-medium">Agent Details</span>
+</nav>
+
+<!-- Back Button -->
+<button onclick="history.back()" class="inline-flex items-center text-gray-600 hover:text-gray-900 mb-4 transition-colors">
+  <i data-lucide="arrow-left" class="w-4 h-4 mr-2"></i>
+  Back
+</button>
+
+<!-- Page Title -->
+<h1 class="text-2xl font-bold text-gray-900 mb-6">Agent Details</h1>
+
+<!-- Agent Details Container -->
+<div id="agentDetailsContainer" class="space-y-6">
+  <!-- Basic Information Section -->
+  <div class="bg-white rounded-lg shadow-sm border border-slate-200 p-6">
+    <h2 class="text-lg font-semibold text-slate-900 mb-4">Basic Information</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div>
+        <label class="block text-sm font-medium text-slate-700 mb-2">Full Name</label>
+        <div id="agentFullName" class="text-sm text-slate-900 p-3 bg-slate-50 rounded border"></div>
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-slate-700 mb-2">Role</label>
+        <div id="agentRole" class="text-sm text-slate-900 p-3 bg-slate-50 rounded border"></div>
+      </div>
+      <div class="md:col-span-2">
+        <label class="block text-sm font-medium text-slate-700 mb-2">Profile Image</label>
+        <div class="flex items-center space-x-4">
+          <div id="agentImageContainer" class="w-16 h-16 rounded-full overflow-hidden bg-slate-200">
+            <img id="agentProfileImage" class="w-full h-full object-cover hidden" alt="Agent Profile">
+            <div id="agentImagePlaceholder" class="w-full h-full flex items-center justify-center text-slate-500">
+              <i data-lucide="user" class="w-8 h-8"></i>
+            </div>
+          </div>
+          <span id="agentImageStatus" class="text-sm text-slate-600"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Contact Details Section -->
+  <div class="bg-white rounded-lg shadow-sm border border-slate-200 p-6">
+    <h2 class="text-lg font-semibold text-slate-900 mb-4">Contact Details</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div>
+        <label class="block text-sm font-medium text-slate-700 mb-2">Phone</label>
+        <div id="agentPhone" class="text-sm text-slate-900 p-3 bg-slate-50 rounded border"></div>
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-slate-700 mb-2">Email</label>
+        <div id="agentEmail" class="text-sm text-slate-900 p-3 bg-slate-50 rounded border"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Location Section -->
+  <div class="bg-white rounded-lg shadow-sm border border-slate-200 p-6">
+    <h2 class="text-lg font-semibold text-slate-900 mb-4">Location</h2>
+    <div>
+      <label class="block text-sm font-medium text-slate-700 mb-2">Address</label>
+      <div id="agentLocation" class="text-sm text-slate-900 p-3 bg-slate-50 rounded border"></div>
+    </div>
+  </div>
+
+  <!-- Account Status Section -->
+  <div class="bg-white rounded-lg shadow-sm border border-slate-200 p-6">
+    <h2 class="text-lg font-semibold text-slate-900 mb-4">Account Status</h2>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div>
+        <label class="block text-sm font-medium text-slate-700 mb-2">Waitlist Status</label>
+        <span id="waitlistStatusBadge" class="inline-flex px-3 py-1 rounded-full text-xs font-medium"></span>
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-slate-700 mb-2">Blacklisted</label>
+        <span id="blacklistedStatusBadge" class="inline-flex px-3 py-1 rounded-full text-xs font-medium"></span>
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-slate-700 mb-2">Account Status</label>
+        <span id="accountStatusBadge" class="inline-flex px-3 py-1 rounded-full text-xs font-medium"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notification Settings Section -->
+  <div class="bg-white rounded-lg shadow-sm border border-slate-200 p-6">
+    <h2 class="text-lg font-semibold text-slate-900 mb-4">Notification Settings</h2>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div class="flex items-center justify-between">
+        <label class="text-sm font-medium text-slate-700">Order Updates</label>
+        <span id="orderUpdatesStatus" class="flex items-center">
+          <i class="w-5 h-5"></i>
+        </span>
+      </div>
+      <div class="flex items-center justify-between">
+        <label class="text-sm font-medium text-slate-700">System Alerts</label>
+        <span id="systemAlertsStatus" class="flex items-center">
+          <i class="w-5 h-5"></i>
+        </span>
+      </div>
+      <div class="flex items-center justify-between">
+        <label class="text-sm font-medium text-slate-700">User Updates</label>
+        <span id="userUpdatesStatus" class="flex items-center">
+          <i class="w-5 h-5"></i>
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Activity Summary Section -->
+  <div class="bg-white rounded-lg shadow-sm border border-slate-200 p-6">
+    <h2 class="text-lg font-semibold text-slate-900 mb-4">Activity Summary</h2>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div>
+        <label class="block text-sm font-medium text-slate-700 mb-2">Last Login</label>
+        <div id="lastLoginDate" class="text-sm text-slate-900 p-3 bg-slate-50 rounded border"></div>
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-slate-700 mb-2">Last Active</label>
+        <div id="lastActiveDate" class="text-sm text-slate-900 p-3 bg-slate-50 rounded border"></div>
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-slate-700 mb-2">Created</label>
+        <div id="createdDate" class="text-sm text-slate-900 p-3 bg-slate-50 rounded border"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Action Buttons Section (shown only for waitlisted agents) -->
+  <div id="actionButtonsSection" class="bg-white rounded-lg shadow-sm border border-slate-200 p-6 hidden">
+    <h2 class="text-lg font-semibold text-slate-900 mb-4">Actions</h2>
+    <div class="flex flex-wrap gap-4">
+      <button id="approveAgentBtn" class="inline-flex items-center px-4 py-2 bg-emerald-600 text-white text-sm font-medium rounded-lg hover:bg-emerald-700 transition-colors">
+        <i data-lucide="check-circle" class="w-4 h-4 mr-2"></i>
+        Approve Agent
+      </button>
+      <button id="blacklistAgentBtn" class="inline-flex items-center px-4 py-2 bg-red-600 text-white text-sm font-medium rounded-lg hover:bg-red-700 transition-colors">
+        <i data-lucide="x-circle" class="w-4 h-4 mr-2"></i>
+        Blacklist Agent
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Loading State -->
+<div id="loadingState" class="flex items-center justify-center py-12">
+  <div class="text-center">
+    <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-600 mx-auto mb-4"></div>
+    <p class="text-slate-600">Loading agent details...</p>
+  </div>
+</div>
+
+<!-- Error State -->
+<div id="errorState" class="text-center py-12 hidden">
+  <i data-lucide="alert-circle" class="w-12 h-12 text-red-500 mx-auto mb-4"></i>
+  <h3 class="text-lg font-semibold text-slate-900 mb-2">Agent Not Found</h3>
+  <p class="text-slate-600 mb-4">The requested agent could not be found.</p>
+  <a href="entity_management.html?tab=agents" class="inline-flex items-center px-4 py-2 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700 transition-colors">
+    <i data-lucide="arrow-left" class="w-4 h-4 mr-2"></i>
+    Back to Agents
+  </a>
+</div>
+
+<!-- Approve Agent Confirmation Modal -->
+<div id="approveAgentModal" data-portal="body" class="fixed inset-0 z-50 hidden">
+  <div class="flex items-center justify-center min-h-screen p-4 bg-black/50">
+    <div class="bg-white rounded-xl shadow-xl w-[min(92vw,28rem)] max-h-[90vh] overflow-y-auto">
+      <div class="p-6">
+        <div class="flex items-center mb-4">
+          <div class="flex-shrink-0 w-10 h-10 bg-emerald-100 rounded-full flex items-center justify-center mr-3">
+            <i data-lucide="check-circle" class="w-6 h-6 text-emerald-600"></i>
+          </div>
+          <h3 class="text-lg font-semibold text-slate-900">Approve Agent</h3>
+        </div>
+        <p class="text-slate-600 mb-6">Are you sure you want to approve <span id="approveAgentName" class="font-medium"></span>? This will grant them access to the system.</p>
+        <div class="flex justify-end gap-3">
+          <button id="cancelApproveBtn" class="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition-colors">
+            Cancel
+          </button>
+          <button id="confirmApproveBtn" class="px-4 py-2 text-sm font-medium text-white bg-emerald-600 rounded-lg hover:bg-emerald-700 transition-colors">
+            Approve Agent
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Blacklist Agent Confirmation Modal -->
+<div id="blacklistAgentModal" data-portal="body" class="fixed inset-0 z-50 hidden">
+  <div class="flex items-center justify-center min-h-screen p-4 bg-black/50">
+    <div class="bg-white rounded-xl shadow-xl w-[min(92vw,28rem)] max-h-[90vh] overflow-y-auto">
+      <div class="p-6">
+        <div class="flex items-center mb-4">
+          <div class="flex-shrink-0 w-10 h-10 bg-red-100 rounded-full flex items-center justify-center mr-3">
+            <i data-lucide="x-circle" class="w-6 h-6 text-red-600"></i>
+          </div>
+          <h3 class="text-lg font-semibold text-slate-900">Blacklist Agent</h3>
+        </div>
+        <p class="text-slate-600 mb-6">Are you sure you want to blacklist <span id="blacklistAgentName" class="font-medium"></span>? They will be unable to access the system.</p>
+        <div class="flex justify-end gap-3">
+          <button id="cancelBlacklistBtn" class="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition-colors">
+            Cancel
+          </button>
+          <button id="confirmBlacklistBtn" class="px-4 py-2 text-sm font-medium text-white bg-red-600 rounded-lg hover:bg-red-700 transition-colors">
+            Blacklist Agent
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Success Message -->
+<div id="successMessage" class="fixed top-4 right-4 z-50 hidden">
+  <div class="bg-emerald-50 border border-emerald-200 rounded-lg p-4 shadow-lg">
+    <div class="flex items-center">
+      <i data-lucide="check-circle" class="w-5 h-5 text-emerald-500 mr-3"></i>
+      <span id="successText" class="text-sm font-medium text-emerald-800"></span>
+    </div>
+  </div>
+</div>
+
+</main>
+
+    <script src="app.js"></script>
+    <script src="app_data.js"></script>
+    <script id="container-script">
+      (function () {
+        const TemplateUtils = (window.TemplateUtils =
+          window.TemplateUtils || {});
+
+        TemplateUtils.UserUtils =
+          TemplateUtils.UserUtils ||
+          (function createUserUtils() {
+            return {
+              getCurrentUser() {
+                try {
+                  let currentUserId = localStorage.getItem("currentUserId");
+                  if (!currentUserId) {
+                    localStorage.setItem("currentUserId", "user_admin_001");
+                    currentUserId = "user_admin_001";
+                  }
+
+                  const users = JSON.parse(localStorage.getItem("users") || "[]");
+                  return users.find(user => user.id === currentUserId) || null;
+                } catch (error) {
+                  console.error("Error retrieving user data:", error);
+                  return null;
+                }
+              },
+              signOut() {
+                try {
+                  localStorage.removeItem("currentUserId");
+                  window.location.reload();
+                } catch (error) {
+                  console.error("Error signing out:", error);
+                }
+              },
+              getUserDisplayName(user) {
+                if (!user) return "Guest";
+                return user.firstName && user.lastName
+                  ? `${user.firstName} ${user.lastName}`
+                  : user.firstName || user.lastName || "User";
+              },
+              getUserInitials(user) {
+                if (!user) return "?";
+                const first = user.firstName?.charAt(0) || "";
+                const last = user.lastName?.charAt(0) || "";
+                return (first + last).toUpperCase() || "U";
+              },
+            };
+          })();
+
+        if (TemplateUtils.__bootstrapped) {
+          if (typeof window.lucide?.createIcons === "function") {
+            window.lucide.createIcons();
+          }
+          return;
+        }
+
+        TemplateUtils.__bootstrapped = true;
+
+        const state = {
+          popoverVisible: false,
+          sidebarOpen: false,
+          resizeTimer: null,
+          observerFrame: null,
+          refs: {},
+        };
+
+        function ready(fn) {
+          if (document.readyState === "loading") {
+            document.addEventListener("DOMContentLoaded", fn, { once: true });
+          } else if (typeof queueMicrotask === "function") {
+            queueMicrotask(fn);
+          } else {
+            Promise.resolve().then(fn);
+          }
+        }
+
+        function safeLucide(callback) {
+          if (typeof window.lucide?.createIcons === "function") {
+            callback();
+          }
+        }
+
+        function cacheRefs() {
+          state.refs = {
+            userProfileButton: document.getElementById("userProfileButton"),
+            userProfilePopover: document.getElementById("userProfilePopover"),
+            userAvatar: document.getElementById("userAvatar"),
+            userName: document.getElementById("userName"),
+            popoverUserAvatar: document.getElementById("popoverUserAvatar"),
+            popoverUserName: document.getElementById("popoverUserName"),
+            popoverUserEmail: document.getElementById("popoverUserEmail"),
+            signOutButton: document.getElementById("signOutButton"),
+            mobileMenuToggle: document.getElementById("mobileMenuToggle"),
+            sidebar: document.getElementById("sidebar"),
+            sidebarBackdrop: document.getElementById("sidebarBackdrop"),
+            navLinks: document.querySelectorAll(".nav-link"),
+            pageContent: document.getElementById("pageContent"),
+          };
+        }
+
+        function initializeUserProfile() {
+          const { userAvatar, userName } = state.refs;
+          if (!userAvatar || !userName) return;
+
+          const currentUser = TemplateUtils.UserUtils.getCurrentUser();
+          if (currentUser) {
+            userAvatar.textContent =
+              TemplateUtils.UserUtils.getUserInitials(currentUser);
+            userName.textContent =
+              TemplateUtils.UserUtils.getUserDisplayName(currentUser);
+          } else {
+            userAvatar.textContent = "?";
+            userName.textContent = "Guest";
+          }
+        }
+
+        function populatePopover() {
+          const currentUser = TemplateUtils.UserUtils.getCurrentUser();
+          const { popoverUserAvatar, popoverUserName, popoverUserEmail } =
+            state.refs;
+          if (!popoverUserAvatar || !popoverUserName || !popoverUserEmail)
+            return;
+
+          if (currentUser) {
+            popoverUserAvatar.textContent =
+              TemplateUtils.UserUtils.getUserInitials(currentUser);
+            popoverUserName.textContent =
+              TemplateUtils.UserUtils.getUserDisplayName(currentUser);
+            popoverUserEmail.textContent = currentUser.email || "No email";
+          } else {
+            popoverUserAvatar.textContent = "?";
+            popoverUserName.textContent = "Guest";
+            popoverUserEmail.textContent = "Not logged in";
+          }
+        }
+
+        function toggleUserPopover(forceClose = false) {
+          const { userProfilePopover, userProfileButton } = state.refs;
+          if (!userProfilePopover || !userProfileButton) return;
+
+          const shouldOpen = forceClose ? false : !state.popoverVisible;
+          if (shouldOpen) {
+            populatePopover();
+            userProfilePopover.classList.add("visible");
+            userProfileButton.setAttribute("aria-expanded", "true");
+            state.popoverVisible = true;
+            const firstButton = userProfilePopover.querySelector("button");
+            if (firstButton) {
+              setTimeout(() => firstButton.focus(), 50);
+            }
+          } else {
+            userProfilePopover.classList.remove("visible");
+            userProfileButton.setAttribute("aria-expanded", "false");
+            state.popoverVisible = false;
+          }
+        }
+
+        function hideUserPopover() {
+          if (state.popoverVisible) {
+            toggleUserPopover(true);
+          }
+        }
+
+        function toggleMobileSidebar(forceClose = false) {
+          const { sidebar, sidebarBackdrop, mobileMenuToggle } = state.refs;
+          if (!sidebar || !sidebarBackdrop || !mobileMenuToggle) return;
+
+          const shouldOpen = forceClose ? false : !state.sidebarOpen;
+          state.sidebarOpen = shouldOpen;
+
+          sidebar.classList.toggle("open", shouldOpen);
+          sidebarBackdrop.classList.toggle("active", shouldOpen);
+          document.body.classList.toggle("sidebar-open", shouldOpen);
+          mobileMenuToggle.setAttribute(
+            "aria-expanded",
+            shouldOpen ? "true" : "false"
+          );
+        }
+
+        function closeMobileSidebar() {
+          if (state.sidebarOpen) {
+            toggleMobileSidebar(true);
+          }
+        }
+
+        function setActiveNavLink(pageId) {
+          if (!pageId) return;
+          const { navLinks } = state.refs;
+          navLinks?.forEach((link) => {
+            if (link.dataset.page === pageId) {
+              link.classList.add("active", "bg-indigo-50", "text-indigo-600");
+            } else {
+              link.classList.remove("active", "bg-indigo-50", "text-indigo-600");
+            }
+          });
+        }
+
+        TemplateUtils.setActiveNavLink = setActiveNavLink;
+        TemplateUtils.closeMobileSidebar = closeMobileSidebar;
+
+        function handleDocumentClick(event) {
+          const { userProfilePopover, userProfileButton } = state.refs;
+          if (
+            state.popoverVisible &&
+            userProfilePopover &&
+            userProfileButton &&
+            !userProfilePopover.contains(event.target) &&
+            !userProfileButton.contains(event.target)
+          ) {
+            hideUserPopover();
+          }
+        }
+
+        function handleKeydown(event) {
+          if (event.key !== "Escape") return;
+          if (state.popoverVisible) {
+            hideUserPopover();
+            state.refs.userProfileButton?.focus();
+          }
+          if (state.sidebarOpen) {
+            closeMobileSidebar();
+            state.refs.mobileMenuToggle?.focus();
+          }
+        }
+
+        function handleResize() {
+          clearTimeout(state.resizeTimer);
+          state.resizeTimer = setTimeout(() => {
+            if (window.innerWidth >= 768) {
+              closeMobileSidebar();
+            }
+          }, 200);
+        }
+
+        function bindEvents() {
+          const {
+            userProfileButton,
+            mobileMenuToggle,
+            sidebarBackdrop,
+            signOutButton,
+            navLinks,
+          } = state.refs;
+
+          userProfileButton?.addEventListener("click", (event) => {
+            event.stopPropagation();
+            toggleUserPopover();
+          });
+
+          mobileMenuToggle?.addEventListener("click", (event) => {
+            event.stopPropagation();
+            toggleMobileSidebar();
+          });
+
+          sidebarBackdrop?.addEventListener("click", () =>
+            closeMobileSidebar()
+          );
+
+          signOutButton?.addEventListener("click", () => {
+            if (confirm("Are you sure you want to sign out?")) {
+              TemplateUtils.UserUtils.signOut();
+            }
+          });
+
+          navLinks?.forEach((link) => {
+            link.addEventListener("click", () => closeMobileSidebar());
+          });
+
+          document.addEventListener("click", handleDocumentClick);
+          document.addEventListener("keydown", handleKeydown);
+          window.addEventListener("resize", handleResize);
+        }
+
+        function initializePortalTargets() {
+          document.querySelectorAll('[data-portal="body"]').forEach((node) => {
+            if (node.parentElement !== document.body) {
+              document.body.appendChild(node);
+            }
+          });
+        }
+
+        function observePageContent() {
+          const { pageContent } = state.refs;
+          if (!pageContent || typeof MutationObserver !== "function") return;
+
+          const observer = new MutationObserver(() => {
+            if (state.observerFrame) return;
+            state.observerFrame = requestAnimationFrame(() => {
+              state.observerFrame = null;
+              safeLucide(() => window.lucide.createIcons());
+            });
+          });
+
+          observer.observe(pageContent, { childList: true, subtree: true });
+          state.observer = observer;
+        }
+
+        function bootstrap() {
+          cacheRefs();
+          initializePortalTargets();
+          initializeUserProfile();
+          bindEvents();
+          safeLucide(() => window.lucide.createIcons());
+          observePageContent();
+        }
+
+        ready(bootstrap);
+      })();
+    </script>
+  
+
+<script>
+// Utility: portal a modal by id (idempotent)
+function funPortalModalToBody(id){
+  const el = document.getElementById(id);
+  if (el && el.parentElement !== document.body) document.body.appendChild(el);
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  // Auto-portal any modal declaring data-portal="body"
+  document.querySelectorAll('[data-portal="body"]').forEach(el => {
+    if (el.parentElement !== document.body) document.body.appendChild(el);
+  });
+
+  // Get agent ID from URL parameters
+  const urlParams = new URLSearchParams(window.location.search);
+  const agentId = urlParams.get('id');
+  
+  if (!agentId) {
+    funShowError();
+    return;
+  }
+
+  // Load agent data
+  funLoadAgentDetails(agentId);
+  
+  // Bind modal events
+  funBindModalEvents();
+});
+
+function funGetDataSafely(key) {
+  try {
+    const data = localStorage.getItem(key);
+    return data ? JSON.parse(data) : [];
+  } catch (error) {
+    console.error(`Error parsing ${key}:`, error);
+    return [];
+  }
+}
+
+function funLoadAgentDetails(agentId) {
+  try {
+    const users = funGetDataSafely('users');
+    const agent = users.find(user => user.id === agentId);
+    
+    if (!agent) {
+      funShowError();
+      return;
+    }
+    
+    funDisplayAgentDetails(agent);
+    
+  } catch (error) {
+    console.error('Error loading agent details:', error);
+    funShowError();
+  }
+}
+
+function funDisplayAgentDetails(agent) {
+  // Hide loading state and show content
+  document.getElementById('loadingState').style.display = 'none';
+  document.getElementById('agentDetailsContainer').style.display = 'block';
+  
+  // Basic Information
+  document.getElementById('agentFullName').textContent = agent.fullName || 'N/A';
+  document.getElementById('agentRole').textContent = agent.role || 'N/A';
+  
+  // Profile Image
+  const profileImg = document.getElementById('agentProfileImage');
+  const placeholder = document.getElementById('agentImagePlaceholder');
+  const statusText = document.getElementById('agentImageStatus');
+  
+  if (agent.profileImageUrl) {
+    profileImg.src = agent.profileImageUrl;
+    profileImg.classList.remove('hidden');
+    placeholder.classList.add('hidden');
+    statusText.textContent = 'Profile image available';
+  } else {
+    profileImg.classList.add('hidden');
+    placeholder.classList.remove('hidden');
+    statusText.textContent = 'No profile image';
+  }
+  
+  // Contact Details
+  document.getElementById('agentPhone').textContent = agent.phone || 'N/A';
+  document.getElementById('agentEmail').textContent = agent.email || 'N/A';
+  
+  // Location
+  const location = agent.location;
+  let locationText = 'N/A';
+  if (location && (location.city || location.state || location.pincode)) {
+    const parts = [];
+    if (location.city) parts.push(location.city);
+    if (location.state) parts.push(location.state);
+    if (location.pincode) parts.push(location.pincode);
+    locationText = parts.join(', ');
+  }
+  document.getElementById('agentLocation').textContent = locationText;
+  
+  // Account Status
+  funSetStatusBadge('waitlistStatusBadge', agent.waitlistStatus);
+  funSetStatusBadge('blacklistedStatusBadge', agent.isBlacklisted ? 'blacklisted' : 'not blacklisted');
+  funSetStatusBadge('accountStatusBadge', agent.status);
+  
+  // Notification Settings
+  funSetNotificationStatus('orderUpdatesStatus', agent.notificationSettings?.orderUpdates);
+  funSetNotificationStatus('systemAlertsStatus', agent.notificationSettings?.systemAlerts);
+  funSetNotificationStatus('userUpdatesStatus', agent.notificationSettings?.userUpdates);
+  
+  // Activity Summary
+  document.getElementById('lastLoginDate').textContent = funFormatDate(agent.lastLoginAt);
+  document.getElementById('lastActiveDate').textContent = funFormatDate(agent.lastActive);
+  document.getElementById('createdDate').textContent = funFormatDate(agent.createdAt);
+  
+  // Show action buttons if agent is waitlisted
+  if (agent.waitlistStatus === 'waitlisted') {
+    document.getElementById('actionButtonsSection').classList.remove('hidden');
+  }
+  
+  // Store agent data for modal actions
+  window.currentAgent = agent;
+}
+
+function funSetStatusBadge(elementId, status) {
+  const badge = document.getElementById(elementId);
+  if (!badge) return;
+  
+  // Clear existing classes
+  badge.className = 'inline-flex px-3 py-1 rounded-full text-xs font-medium';
+  
+  switch (status) {
+    case 'approved':
+      badge.classList.add('bg-emerald-100', 'text-emerald-800');
+      badge.textContent = 'Approved';
+      break;
+    case 'waitlisted':
+      badge.classList.add('bg-amber-100', 'text-amber-800');
+      badge.textContent = 'Waitlisted';
+      break;
+    case 'blacklisted':
+      badge.classList.add('bg-red-100', 'text-red-800');
+      badge.textContent = 'Blacklisted';
+      break;
+    case 'not blacklisted':
+      badge.classList.add('bg-emerald-100', 'text-emerald-800');
+      badge.textContent = 'Not Blacklisted';
+      break;
+    case 'active':
+      badge.classList.add('bg-emerald-100', 'text-emerald-800');
+      badge.textContent = 'Active';
+      break;
+    case 'inactive':
+      badge.classList.add('bg-slate-100', 'text-slate-800');
+      badge.textContent = 'Inactive';
+      break;
+    default:
+      badge.classList.add('bg-slate-100', 'text-slate-800');
+      badge.textContent = status || 'N/A';
+  }
+}
+
+function funSetNotificationStatus(elementId, status) {
+  const element = document.getElementById(elementId);
+  if (!element) return;
+  
+  const icon = element.querySelector('i');
+  if (status === true) {
+    icon.setAttribute('data-lucide', 'check');
+    icon.className = 'w-5 h-5 text-emerald-500';
+  } else {
+    icon.setAttribute('data-lucide', 'x');
+    icon.className = 'w-5 h-5 text-red-500';
+  }
+}
+
+function funFormatDate(dateString) {
+  if (!dateString) return 'N/A';
+  
+  try {
+    const date = new Date(dateString);
+    return date.toLocaleString('en-US', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit'
+    });
+  } catch (error) {
+    return 'Invalid Date';
+  }
+}
+
+function funShowError() {
+  document.getElementById('loadingState').style.display = 'none';
+  document.getElementById('agentDetailsContainer').style.display = 'none';
+  document.getElementById('errorState').classList.remove('hidden');
+}
+
+function funBindModalEvents() {
+  // Approve Agent Modal
+  const approveBtn = document.getElementById('approveAgentBtn');
+  const approveModal = document.getElementById('approveAgentModal');
+  const cancelApproveBtn = document.getElementById('cancelApproveBtn');
+  const confirmApproveBtn = document.getElementById('confirmApproveBtn');
+  
+  // Blacklist Agent Modal
+  const blacklistBtn = document.getElementById('blacklistAgentBtn');
+  const blacklistModal = document.getElementById('blacklistAgentModal');
+  const cancelBlacklistBtn = document.getElementById('cancelBlacklistBtn');
+  const confirmBlacklistBtn = document.getElementById('confirmBlacklistBtn');
+  
+  // Approve agent button
+  approveBtn?.addEventListener('click', () => {
+    if (window.currentAgent) {
+      document.getElementById('approveAgentName').textContent = window.currentAgent.fullName;
+      approveModal.classList.remove('hidden');
+    }
+  });
+  
+  // Blacklist agent button
+  blacklistBtn?.addEventListener('click', () => {
+    if (window.currentAgent) {
+      document.getElementById('blacklistAgentName').textContent = window.currentAgent.fullName;
+      blacklistModal.classList.remove('hidden');
+    }
+  });
+  
+  // Cancel approve
+  cancelApproveBtn?.addEventListener('click', () => {
+    approveModal.classList.add('hidden');
+  });
+  
+  // Cancel blacklist
+  cancelBlacklistBtn?.addEventListener('click', () => {
+    blacklistModal.classList.add('hidden');
+  });
+  
+  // Confirm approve
+  confirmApproveBtn?.addEventListener('click', () => {
+    funApproveAgent();
+    approveModal.classList.add('hidden');
+  });
+  
+  // Confirm blacklist
+  confirmBlacklistBtn?.addEventListener('click', () => {
+    funBlacklistAgent();
+    blacklistModal.classList.add('hidden');
+  });
+  
+  // Close modals on backdrop click
+  approveModal?.addEventListener('click', (e) => {
+    if (e.target === approveModal) {
+      approveModal.classList.add('hidden');
+    }
+  });
+  
+  blacklistModal?.addEventListener('click', (e) => {
+    if (e.target === blacklistModal) {
+      blacklistModal.classList.add('hidden');
+    }
+  });
+}
+
+function funApproveAgent() {
+  try {
+    const users = funGetDataSafely('users');
+    const agentIndex = users.findIndex(user => user.id === window.currentAgent.id);
+    
+    if (agentIndex !== -1) {
+      users[agentIndex].waitlistStatus = 'approved';
+      users[agentIndex].isBlacklisted = false;
+      users[agentIndex].status = 'active';
+      
+      localStorage.setItem('users', JSON.stringify(users));
+      
+      funShowSuccessMessage('Agent approved successfully!');
+      
+      // Reload page after short delay
+      setTimeout(() => {
+        window.location.reload();
+      }, 1500);
+    }
+  } catch (error) {
+    console.error('Error approving agent:', error);
+    alert('Failed to approve agent. Please try again.');
+  }
+}
+
+function funBlacklistAgent() {
+  try {
+    const users = funGetDataSafely('users');
+    const agentIndex = users.findIndex(user => user.id === window.currentAgent.id);
+    
+    if (agentIndex !== -1) {
+      users[agentIndex].isBlacklisted = true;
+      users[agentIndex].status = 'inactive';
+      
+      localStorage.setItem('users', JSON.stringify(users));
+      
+      funShowSuccessMessage('Agent blacklisted successfully!');
+      
+      // Reload page after short delay
+      setTimeout(() => {
+        window.location.reload();
+      }, 1500);
+    }
+  } catch (error) {
+    console.error('Error blacklisting agent:', error);
+    alert('Failed to blacklist agent. Please try again.');
+  }
+}
+
+function funShowSuccessMessage(message) {
+  const successDiv = document.getElementById('successMessage');
+  const successText = document.getElementById('successText');
+  
+  if (successDiv && successText) {
+    successText.textContent = message;
+    successDiv.classList.remove('hidden');
+    
+    setTimeout(() => {
+      successDiv.classList.add('hidden');
+    }, 3000);
+  }
+}
+</script></body></html>

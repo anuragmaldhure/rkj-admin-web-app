@@ -1,0 +1,1900 @@
+<html lang="en"><head>
+    <meta charset="UTF-8">
+    <title>Order Management Portal</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style type="text/tailwindcss">
+      @theme {
+        --color-primary: #4f46e5;
+        --color-primary-hover: #4338ca;
+        --color-primary-light: #eef2ff;
+        --color-secondary: #64748b;
+        --color-secondary-dark: #475569;
+        --color-accent: #f59e0b;
+        --color-background: #f8fafc;
+        --color-surface: #ffffff;
+        --color-neutral-border: #e2e8f0;
+        --color-neutral-on-background: #0f172a;
+        --color-neutral-on-surface: #1e293b;
+        --color-success: #10b981;
+        --color-success-light: #d1fae5;
+        --color-warning: #f59e0b;
+        --color-warning-light: #fef3c7;
+        --color-error: #ef4444;
+        --color-error-light: #fee2e2;
+        --color-info: #3b82f6;
+        --color-info-light: #dbeafe;
+
+        --header-height: 4rem;
+        --sidebar-width: 16rem;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      ::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+      }
+      ::-webkit-scrollbar-track {
+        background: #f1f1f1;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #cbd5e1;
+        border-radius: 4px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: #94a3b8;
+      }
+
+      .app-header {
+        height: var(--header-height);
+      }
+      .app-sidebar {
+        top: var(--header-height);
+        width: var(--sidebar-width);
+        height: calc(100vh - var(--header-height));
+        overflow-y: auto;
+        overflow-x: hidden;
+      }
+      .app-main {
+        margin-top: var(--header-height);
+        min-height: calc(100vh - var(--header-height));
+      }
+      @media (min-width: 768px) {
+        .app-main {
+          margin-left: var(--sidebar-width);
+        }
+      }
+
+      body.sidebar-open {
+        overflow: hidden;
+      }
+
+      @media (max-width: 767px) {
+        .app-sidebar {
+          left: calc(-1 * var(--sidebar-width));
+          transition: left 0.3s ease-in-out;
+        }
+        .app-sidebar.open {
+          left: 0;
+        }
+      }
+
+      .nav-link.active {
+        border-left: 3px solid var(--color-primary);
+        padding-left: calc(1rem - 3px);
+      }
+
+      .popover {
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(-8px);
+        transition: opacity 0.2s ease-in-out, transform 0.2s ease-in-out,
+          visibility 0.2s ease-in-out;
+      }
+      .popover.visible {
+        opacity: 1;
+        visibility: visible;
+        transform: translateY(0);
+      }
+
+      .sidebar-backdrop {
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 0.3s ease-in-out, visibility 0.3s ease-in-out;
+      }
+      .sidebar-backdrop.active {
+        opacity: 1;
+        visibility: visible;
+      }
+    </style>
+  <title>Create Order</title></head>
+  <body class="bg-slate-50 text-slate-900 overflow-x-hidden">
+    <header class="app-header fixed top-0 left-0 right-0 bg-white border-b border-slate-200 z-40">
+      <div class="h-full max-w-[1920px] mx-auto px-4 md:px-6 flex justify-between items-center">
+        <div class="flex items-center gap-3">
+          <button id="mobileMenuToggle" class="flex items-center justify-center w-10 h-10 rounded-md text-slate-500 hover:bg-slate-100 hover:text-slate-900 transition-all duration-200 cursor-pointer border-0 bg-transparent md:hidden focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600 focus-visible:outline-offset-2" aria-label="Toggle navigation menu" aria-expanded="false">
+            <i data-lucide="menu" class="w-6 h-6"></i>
+          </button>
+
+          <div class="flex items-center gap-3">
+            <div class="w-8 h-8 bg-indigo-600 rounded-lg flex items-center justify-center">
+              <svg viewBox="0 0 400 400" width="20" height="20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="56" y="56" width="288" height="288" rx="32" fill="none" stroke="#ffffff" stroke-width="20"></rect>
+                <rect x="106" y="114" width="188" height="32" rx="8" fill="#ffffff"></rect>
+                <rect x="106" y="176" width="160" height="32" rx="8" fill="#ffffff"></rect>
+                <rect x="106" y="238" width="100" height="32" rx="8" fill="#ffffff"></rect>
+                <circle cx="313" cy="130" r="8" fill="#f59e0b"></circle>
+              </svg>
+            </div>
+            <h1 class="text-lg md:text-xl font-bold text-slate-900">
+              Order Management
+            </h1>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 md:gap-3">
+          <button id="userProfileButton" class="flex items-center gap-3 px-3 py-2 rounded-lg border border-transparent hover:bg-slate-50 hover:border-slate-200 transition-all duration-200 cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600 focus-visible:outline-offset-2" aria-label="User profile menu" aria-expanded="false" aria-haspopup="true">
+            <div id="userAvatar" class="w-8 h-8 bg-indigo-600 text-white rounded-full flex items-center justify-center text-sm font-semibold shrink-0"></div>
+            <div class="hidden sm:flex flex-col items-start">
+              <div id="userName" class="text-sm font-medium text-slate-900"></div>
+            </div>
+            <i data-lucide="chevron-down" class="w-4 h-4 text-slate-500 hidden sm:block"></i>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div id="userProfilePopover" class="popover absolute top-[4.5rem] right-4 md:right-6 w-72 bg-white border border-slate-200 rounded-lg shadow-xl z-50" role="dialog" aria-labelledby="popoverUserName" data-portal="body">
+      <div class="p-4">
+        <div class="flex items-center gap-3 pb-3 mb-3 border-b border-slate-100">
+          <div id="popoverUserAvatar" class="w-8 h-8 bg-indigo-600 text-white rounded-full flex items-center justify-center text-sm font-semibold shrink-0"></div>
+          <div class="flex-1 min-w-0">
+            <div id="popoverUserName" class="font-semibold text-slate-900 truncate"></div>
+            <div id="popoverUserEmail" class="text-xs text-slate-500 truncate"></div>
+          </div>
+        </div>
+
+        <div class="space-y-1">
+          <button id="signOutButton" class="w-full flex items-center gap-3 px-3 py-2 text-sm font-medium text-red-500 hover:bg-red-50 rounded-md transition-all duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600 focus-visible:outline-offset-2">
+            <i data-lucide="log-out" class="w-4 h-4"></i>
+            Sign Out
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div id="sidebarBackdrop" class="sidebar-backdrop fixed inset-0 bg-black/50 z-20 md:hidden" style="top: var(--header-height)"></div>
+
+    <aside id="sidebar" class="app-sidebar fixed left-0 bg-white border-r border-slate-200 overflow-y-auto z-30 transition-transform duration-300 ease-in-out">
+      <nav class="p-4" role="navigation" aria-label="Main navigation">
+        <div class="py-6 border-b border-slate-100 first:pt-0 last:border-b-0">
+          <div class="px-4 pb-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
+            Main
+          </div>
+          <div class="space-y-1">
+            <a href="dashboard.html" class="nav-link flex items-center gap-3 px-4 py-3 text-sm font-medium text-slate-700 hover:bg-slate-100 hover:text-indigo-600 rounded-lg transition-all duration-200 no-underline active bg-indigo-50 text-indigo-600" data-page="dashboard">
+              <i data-lucide="home" class="w-5 h-5"></i>
+              <span>Dashboard</span>
+            </a>
+            <a href="orders_list.html" class="nav-link flex items-center gap-3 px-4 py-3 text-sm font-medium text-slate-700 hover:bg-slate-100 hover:text-indigo-600 rounded-lg transition-all duration-200 no-underline" data-page="orders_list">
+              <i data-lucide="package" class="w-5 h-5"></i>
+              <span>Orders</span>
+            </a>
+            <a href="pending_orders.html" class="nav-link flex items-center gap-3 px-4 py-3 text-sm font-medium text-slate-700 hover:bg-slate-100 hover:text-indigo-600 rounded-lg transition-all duration-200 no-underline" data-page="pending_orders">
+              <i data-lucide="clock" class="w-5 h-5"></i>
+              <span>Pending Orders</span>
+            </a>
+            <a href="entity_management.html" class="nav-link flex items-center gap-3 px-4 py-3 text-sm font-medium text-slate-700 hover:bg-slate-100 hover:text-indigo-600 rounded-lg transition-all duration-200 no-underline" data-page="entity_management">
+              <i data-lucide="users" class="w-5 h-5"></i>
+              <span>Entity Management</span>
+            </a>
+            <a href="item_master_list.html" class="nav-link flex items-center gap-3 px-4 py-3 text-sm font-medium text-slate-700 hover:bg-slate-100 hover:text-indigo-600 rounded-lg transition-all duration-200 no-underline" data-page="item_master_list">
+              <i data-lucide="box" class="w-5 h-5"></i>
+              <span>Item Master</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="py-6 border-b border-slate-100 last:border-b-0">
+          <div class="px-4 pb-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
+            Quick Actions
+          </div>
+          <div class="space-y-1">
+            <a href="create_order.html" class="nav-link flex items-center gap-3 px-4 py-3 text-sm font-medium text-slate-700 hover:bg-slate-100 hover:text-indigo-600 rounded-lg transition-all duration-200 no-underline" data-page="create_order">
+              <i data-lucide="plus-circle" class="w-5 h-5"></i>
+              <span>Create Order</span>
+            </a>
+          </div>
+        </div>
+      </nav>
+    </aside>
+
+    <main class="app-main p-6" id="pageContent" role="main"><nav class="flex items-center space-x-2 text-sm text-gray-600 mb-6" aria-label="Breadcrumb">
+  <a href="dashboard.html" class="hover:text-gray-900">Home</a>
+  <i data-lucide="chevron-right" class="w-4 h-4"></i>
+  <a href="orders_list.html" class="hover:text-gray-900">Orders</a>
+  <i data-lucide="chevron-right" class="w-4 h-4"></i>
+  <span class="text-gray-900 font-medium">Create Order</span>
+</nav>
+
+<!-- Back Button -->
+<button onclick="history.back()" class="inline-flex items-center text-gray-600 hover:text-gray-900 mb-4 transition-colors">
+  <i data-lucide="arrow-left" class="w-4 h-4 mr-2"></i>
+  Back
+</button>
+
+<!-- Page Title -->
+<h1 class="text-2xl font-bold text-gray-900 mb-6">Create Order</h1>
+
+<!-- Order Form -->
+<div class="bg-white rounded-lg shadow-sm border border-slate-200 overflow-hidden">
+  <form id="orderForm" class="space-y-8 p-6">
+    <!-- Section 1: Products -->
+    <div class="border-b border-slate-200 pb-8">
+      <h2 class="text-lg font-semibold text-slate-900 mb-4">Products</h2>
+      <div id="productsContainer" class="space-y-4">
+        <!-- Product rows will be dynamically added here -->
+      </div>
+      <button type="button" id="addProductBtn" class="mt-4 inline-flex items-center px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors">
+        <i data-lucide="plus" class="w-4 h-4 mr-2"></i>
+        Add Product
+      </button>
+      
+      <!-- Total Amount Display -->
+      <div class="mt-6 p-4 bg-slate-50 rounded-lg">
+        <div class="flex justify-between items-center">
+          <span class="font-medium text-slate-900">Total Amount:</span>
+          <span id="totalAmount" class="text-xl font-bold text-slate-900">₹0.00</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 2: Select Parties -->
+    <div class="border-b border-slate-200 pb-8">
+      <h2 class="text-lg font-semibold text-slate-900 mb-4">Select Parties</h2>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <!-- Customer -->
+        <div>
+          <label class="block text-sm font-medium text-slate-900 mb-2">Customer <span class="text-red-500">*</span></label>
+          <div class="flex gap-2">
+            <select id="customerSelect" class="flex-1 px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-600 focus:border-transparent" required="">
+              <option value="">Select Customer</option>
+            </select>
+            <button type="button" id="addCustomerBtn" class="px-3 py-2 bg-slate-100 text-slate-600 rounded-lg hover:bg-slate-200 transition-colors">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Supplier -->
+        <div>
+          <label class="block text-sm font-medium text-slate-900 mb-2">Supplier <span class="text-red-500">*</span></label>
+          <div class="flex gap-2">
+            <select id="supplierSelect" class="flex-1 px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-600 focus:border-transparent" required="">
+              <option value="">Select Supplier</option>
+            </select>
+            <button type="button" id="addSupplierBtn" class="px-3 py-2 bg-slate-100 text-slate-600 rounded-lg hover:bg-slate-200 transition-colors">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Transport Provider -->
+        <div>
+          <label class="block text-sm font-medium text-slate-900 mb-2">Transport Provider <span class="text-red-500">*</span></label>
+          <div class="flex gap-2">
+            <select id="transportSelect" class="flex-1 px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-600 focus:border-transparent" required="">
+              <option value="">Select Transport Provider</option>
+            </select>
+            <button type="button" id="addTransportBtn" class="px-3 py-2 bg-slate-100 text-slate-600 rounded-lg hover:bg-slate-200 transition-colors">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 3: Select Dhara -->
+    <div class="border-b border-slate-200 pb-8">
+      <h2 class="text-lg font-semibold text-slate-900 mb-4">Select Dhara</h2>
+      <div class="max-w-xs">
+        <label class="block text-sm font-medium text-slate-900 mb-2">Dhara Value <span class="text-red-500">*</span></label>
+        <input type="number" id="dharaApplied" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-600 focus:border-transparent" placeholder="Enter dhara value" required="" min="0">
+      </div>
+    </div>
+
+    <!-- Section 4: Dispatch Date -->
+    <div class="border-b border-slate-200 pb-8">
+      <h2 class="text-lg font-semibold text-slate-900 mb-4">Dispatch Date</h2>
+      <div class="max-w-xs">
+        <label class="block text-sm font-medium text-slate-900 mb-2">Dispatch Date <span class="text-red-500">*</span></label>
+        <input type="date" id="dispatchDate" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-600 focus:border-transparent" required="">
+      </div>
+    </div>
+
+    <!-- Section 5: Shipping Address (Optional) -->
+    <div class="border-b border-slate-200 pb-8">
+      <h2 class="text-lg font-semibold text-slate-900 mb-4">Shipping Address (Optional)</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div>
+          <label class="block text-sm font-medium text-slate-900 mb-2">Receiver Name</label>
+          <input type="text" id="shippingReceiverName" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-600 focus:border-transparent" placeholder="Enter receiver name">
+        </div>
+        
+        <div>
+          <label class="block text-sm font-medium text-slate-900 mb-2">Street Address</label>
+          <input type="text" id="shippingStreet" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-600 focus:border-transparent" placeholder="Enter street address">
+        </div>
+        
+        <div>
+          <label class="block text-sm font-medium text-slate-900 mb-2">City</label>
+          <input type="text" id="shippingCity" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-600 focus:border-transparent" placeholder="Enter city">
+        </div>
+        
+        <div>
+          <label class="block text-sm font-medium text-slate-900 mb-2">State</label>
+          <input type="text" id="shippingState" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-600 focus:border-transparent" placeholder="Enter state">
+        </div>
+        
+        <div>
+          <label class="block text-sm font-medium text-slate-900 mb-2">Pin Code</label>
+          <input type="text" id="shippingPinCode" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-600 focus:border-transparent" placeholder="Enter pin code">
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 6: Additional Notes -->
+    <div>
+      <h2 class="text-lg font-semibold text-slate-900 mb-4">Additional Notes</h2>
+      <div>
+        <label class="block text-sm font-medium text-slate-900 mb-2">Notes</label>
+        <textarea id="notes" rows="4" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-600 focus:border-transparent" placeholder="Enter any additional notes..."></textarea>
+      </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="flex gap-4 pt-6 border-t border-slate-200">
+      <button type="submit" class="px-6 py-3 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors font-medium">
+        Confirm Order
+      </button>
+      <button type="button" onclick="window.location.href='orders_list.html'" class="px-6 py-3 bg-slate-200 text-slate-700 rounded-lg hover:bg-slate-300 transition-colors font-medium">
+        Cancel
+      </button>
+    </div>
+  </form>
+</div>
+
+<!-- Add Customer Modal -->
+<div id="addCustomerModal" data-portal="body" class="fixed inset-0 z-50 hidden">
+  <div class="flex items-center justify-center min-h-screen p-4 bg-black/50">
+    <div class="bg-white rounded-xl shadow-xl w-[min(92vw,42rem)] max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between p-6 border-b border-slate-200">
+        <h3 class="text-lg font-semibold text-slate-900">Add Customer</h3>
+        <button type="button" id="closeCustomerModal" class="text-slate-500 hover:text-slate-700">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      
+      <form id="customerForm" class="p-6 space-y-4">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm font-medium text-slate-900 mb-2">Name <span class="text-red-500">*</span></label>
+            <input type="text" name="name" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-600 focus:border-transparent" required="">
+          </div>
+          
+          <div>
+            <label class="block text-sm font-medium text-slate-900 mb-2">Phone <span class="text-red-500">*</span></label>
+            <input type="tel" name="phone" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-600 focus:border-transparent" required="">
+          </div>
+          
+          <div class="md:col-span-2">
+            <label class="block text-sm font-medium text-slate-900 mb-2">Email <span class="text-red-500">*</span></label>
+            <input type="email" name="email" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-600 focus:border-transparent" required="">
+          </div>
+          
+          <div class="md:col-span-2">
+            <label class="block text-sm font-medium text-slate-900 mb-2">Street Address</label>
+            <input type="text" name="street" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-600 focus:border-transparent">
+          </div>
+          
+          <div>
+            <label class="block text-sm font-medium text-slate-900 mb-2">City</label>
+            <input type="text" name="city" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-600 focus:border-transparent">
+          </div>
+          
+          <div>
+            <label class="block text-sm font-medium text-slate-900 mb-2">State</label>
+            <input type="text" name="state" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-600 focus:border-transparent">
+          </div>
+          
+          <div>
+            <label class="block text-sm font-medium text-slate-900 mb-2">Pin Code</label>
+            <input type="text" name="pincode" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-600 focus:border-transparent">
+          </div>
+          
+          <div>
+            <label class="block text-sm font-medium text-slate-900 mb-2">GST Number</label>
+            <input type="text" name="gstNumber" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-600 focus:border-transparent">
+          </div>
+          
+          <div>
+            <label class="block text-sm font-medium text-slate-900 mb-2">MSME Number</label>
+            <input type="text" name="msmeNumber" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-600 focus:border-transparent">
+          </div>
+          
+          <div>
+            <label class="block text-sm font-medium text-slate-900 mb-2">Preferred Transport</label>
+            <input type="text" name="prefferedTransport" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-600 focus:border-transparent">
+          </div>
+          
+          <div>
+            <label class="block text-sm font-medium text-slate-900 mb-2">Preferred Payment Dhara</label>
+            <input type="number" name="prefferedPaymentDhara" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-600 focus:border-transparent" min="0">
+          </div>
+        </div>
+        
+        <div class="flex gap-3 pt-4">
+          <button type="submit" class="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors">
+            Add Customer
+          </button>
+          <button type="button" id="cancelCustomerForm" class="px-4 py-2 bg-slate-200 text-slate-700 rounded-lg hover:bg-slate-300 transition-colors">
+            Cancel
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Add Supplier Modal -->
+<div id="addSupplierModal" data-portal="body" class="fixed inset-0 z-50 hidden">
+  <div class="flex items-center justify-center min-h-screen p-4 bg-black/50">
+    <div class="bg-white rounded-xl shadow-xl w-[min(92vw,42rem)] max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between p-6 border-b border-slate-200">
+        <h3 class="text-lg font-semibold text-slate-900">Add Supplier</h3>
+        <button type="button" id="closeSupplierModal" class="text-slate-500 hover:text-slate-700">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      
+      <form id="supplierForm" class="p-6 space-y-4">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm font-medium text-slate-900 mb-2">Name <span class="text-red-500">*</span></label>
+            <input type="text" name="name" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-600 focus:border-transparent" required="">
+          </div>
+          
+          <div>
+            <label class="block text-sm font-medium text-slate-900 mb-2">Phone <span class="text-red-500">*</span></label>
+            <input type="tel" name="phone" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-600 focus:border-transparent" required="">
+          </div>
+          
+          <div class="md:col-span-2">
+            <label class="block text-sm font-medium text-slate-900 mb-2">Email <span class="text-red-500">*</span></label>
+            <input type="email" name="email" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-600 focus:border-transparent" required="">
+          </div>
+          
+          <div class="md:col-span-2">
+            <label class="block text-sm font-medium text-slate-900 mb-2">Street Address</label>
+            <input type="text" name="street" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-600 focus:border-transparent">
+          </div>
+          
+          <div>
+            <label class="block text-sm font-medium text-slate-900 mb-2">City</label>
+            <input type="text" name="city" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-600 focus:border-transparent">
+          </div>
+          
+          <div>
+            <label class="block text-sm font-medium text-slate-900 mb-2">State</label>
+            <input type="text" name="state" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-600 focus:border-transparent">
+          </div>
+          
+          <div>
+            <label class="block text-sm font-medium text-slate-900 mb-2">Pin Code</label>
+            <input type="text" name="pincode" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-600 focus:border-transparent">
+          </div>
+          
+          <div>
+            <label class="block text-sm font-medium text-slate-900 mb-2">GST Number</label>
+            <input type="text" name="gstNumber" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-600 focus:border-transparent">
+          </div>
+          
+          <div>
+            <label class="block text-sm font-medium text-slate-900 mb-2">MSME Number</label>
+            <input type="text" name="msmeNumber" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-600 focus:border-transparent">
+          </div>
+          
+          <div>
+            <label class="block text-sm font-medium text-slate-900 mb-2">Business Type</label>
+            <select name="businessType" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-600 focus:border-transparent">
+              <option value="">Select Business Type</option>
+              <option value="Trading">Trading</option>
+              <option value="Manufacturing">Manufacturing</option>
+              <option value="Services">Services</option>
+              <option value="Not registered under udhyam msme">Not registered under udhyam msme</option>
+            </select>
+          </div>
+          
+          <div>
+            <label class="block text-sm font-medium text-slate-900 mb-2">Bank Name</label>
+            <input type="text" name="bankName" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-600 focus:border-transparent">
+          </div>
+          
+          <div>
+            <label class="block text-sm font-medium text-slate-900 mb-2">Branch Name</label>
+            <input type="text" name="branchName" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-600 focus:border-transparent">
+          </div>
+          
+          <div>
+            <label class="block text-sm font-medium text-slate-900 mb-2">Account Number</label>
+            <input type="text" name="accountNumber" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-600 focus:border-transparent">
+          </div>
+          
+          <div>
+            <label class="block text-sm font-medium text-slate-900 mb-2">IFSC Code</label>
+            <input type="text" name="ifscCode" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-600 focus:border-transparent">
+          </div>
+          
+          <div>
+            <label class="block text-sm font-medium text-slate-900 mb-2">Branch Code</label>
+            <input type="text" name="branchCode" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-600 focus:border-transparent">
+          </div>
+          
+          <div>
+            <label class="block text-sm font-medium text-slate-900 mb-2">Preferred Payment Dhara</label>
+            <input type="number" name="prefferedPaymentDhara" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-600 focus:border-transparent" min="0">
+          </div>
+        </div>
+        
+        <div class="flex gap-3 pt-4">
+          <button type="submit" class="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors">
+            Add Supplier
+          </button>
+          <button type="button" id="cancelSupplierForm" class="px-4 py-2 bg-slate-200 text-slate-700 rounded-lg hover:bg-slate-300 transition-colors">
+            Cancel
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Add Transport Provider Modal -->
+<div id="addTransportModal" data-portal="body" class="fixed inset-0 z-50 hidden">
+  <div class="flex items-center justify-center min-h-screen p-4 bg-black/50">
+    <div class="bg-white rounded-xl shadow-xl w-[min(92vw,42rem)] max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between p-6 border-b border-slate-200">
+        <h3 class="text-lg font-semibold text-slate-900">Add Transport Provider</h3>
+        <button type="button" id="closeTransportModal" class="text-slate-500 hover:text-slate-700">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      
+      <form id="transportForm" class="p-6 space-y-4">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm font-medium text-slate-900 mb-2">Name <span class="text-red-500">*</span></label>
+            <input type="text" name="name" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-600 focus:border-transparent" required="">
+          </div>
+          
+          <div>
+            <label class="block text-sm font-medium text-slate-900 mb-2">Phone <span class="text-red-500">*</span></label>
+            <input type="tel" name="phone" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-600 focus:border-transparent" required="">
+          </div>
+          
+          <div class="md:col-span-2">
+            <label class="block text-sm font-medium text-slate-900 mb-2">Email <span class="text-red-500">*</span></label>
+            <input type="email" name="email" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-600 focus:border-transparent" required="">
+          </div>
+          
+          <div class="md:col-span-2">
+            <label class="block text-sm font-medium text-slate-900 mb-2">Street Address</label>
+            <input type="text" name="street" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-600 focus:border-transparent">
+          </div>
+          
+          <div>
+            <label class="block text-sm font-medium text-slate-900 mb-2">City</label>
+            <input type="text" name="city" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-600 focus:border-transparent">
+          </div>
+          
+          <div>
+            <label class="block text-sm font-medium text-slate-900 mb-2">State</label>
+            <input type="text" name="state" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-600 focus:border-transparent">
+          </div>
+          
+          <div>
+            <label class="block text-sm font-medium text-slate-900 mb-2">Pin Code</label>
+            <input type="text" name="pincode" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-600 focus:border-transparent">
+          </div>
+          
+          <div>
+            <label class="block text-sm font-medium text-slate-900 mb-2">GST Number</label>
+            <input type="text" name="gstNumber" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-600 focus:border-transparent">
+          </div>
+        </div>
+        
+        <div class="flex gap-3 pt-4">
+          <button type="submit" class="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors">
+            Add Transport Provider
+          </button>
+          <button type="button" id="cancelTransportForm" class="px-4 py-2 bg-slate-200 text-slate-700 rounded-lg hover:bg-slate-300 transition-colors">
+            Cancel
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Order Confirmation Modal -->
+<div id="orderConfirmationModal" data-portal="body" class="fixed inset-0 z-50 hidden">
+  <div class="flex items-center justify-center min-h-screen p-4 bg-black/50">
+    <div class="bg-white rounded-xl shadow-xl w-[min(92vw,28rem)] max-h-[90vh] overflow-y-auto">
+      <div class="p-6 text-center">
+        <div class="mx-auto flex items-center justify-center w-12 h-12 rounded-full bg-green-100 mb-4">
+          <i data-lucide="check" class="w-6 h-6 text-green-600"></i>
+        </div>
+        
+        <h3 class="text-lg font-semibold text-slate-900 mb-2">Order Created Successfully!</h3>
+        <p class="text-slate-600 mb-6">Your order has been created with ID: <span id="createdOrderId" class="font-mono font-semibold text-indigo-600"></span></p>
+        
+        <div class="flex gap-3">
+          <button type="button" id="goToHomeBtn" class="flex-1 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors">
+            Go to Home
+          </button>
+          <button type="button" id="shareReceiptBtn" class="flex-1 px-4 py-2 bg-slate-200 text-slate-700 rounded-lg hover:bg-slate-300 transition-colors">
+            Share Order Receipt
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</main>
+
+    <script src="app.js"></script>
+    <script src="app_data.js"></script>
+    <script id="container-script">
+      (function () {
+        const TemplateUtils = (window.TemplateUtils =
+          window.TemplateUtils || {});
+
+        TemplateUtils.UserUtils =
+          TemplateUtils.UserUtils ||
+          (function createUserUtils() {
+            return {
+              getCurrentUser() {
+                try {
+                  let currentUserId = localStorage.getItem("currentUserId");
+                  if (!currentUserId) {
+                    localStorage.setItem("currentUserId", "user_admin_001");
+                    currentUserId = "user_admin_001";
+                  }
+
+                  const users = JSON.parse(localStorage.getItem("users") || "[]");
+                  return users.find(user => user.id === currentUserId) || null;
+                } catch (error) {
+                  console.error("Error retrieving user data:", error);
+                  return null;
+                }
+              },
+              signOut() {
+                try {
+                  localStorage.removeItem("currentUserId");
+                  window.location.reload();
+                } catch (error) {
+                  console.error("Error signing out:", error);
+                }
+              },
+              getUserDisplayName(user) {
+                if (!user) return "Guest";
+                return user.firstName && user.lastName
+                  ? `${user.firstName} ${user.lastName}`
+                  : user.firstName || user.lastName || "User";
+              },
+              getUserInitials(user) {
+                if (!user) return "?";
+                const first = user.firstName?.charAt(0) || "";
+                const last = user.lastName?.charAt(0) || "";
+                return (first + last).toUpperCase() || "U";
+              },
+            };
+          })();
+
+        if (TemplateUtils.__bootstrapped) {
+          if (typeof window.lucide?.createIcons === "function") {
+            window.lucide.createIcons();
+          }
+          return;
+        }
+
+        TemplateUtils.__bootstrapped = true;
+
+        const state = {
+          popoverVisible: false,
+          sidebarOpen: false,
+          resizeTimer: null,
+          observerFrame: null,
+          refs: {},
+        };
+
+        function ready(fn) {
+          if (document.readyState === "loading") {
+            document.addEventListener("DOMContentLoaded", fn, { once: true });
+          } else if (typeof queueMicrotask === "function") {
+            queueMicrotask(fn);
+          } else {
+            Promise.resolve().then(fn);
+          }
+        }
+
+        function safeLucide(callback) {
+          if (typeof window.lucide?.createIcons === "function") {
+            callback();
+          }
+        }
+
+        function cacheRefs() {
+          state.refs = {
+            userProfileButton: document.getElementById("userProfileButton"),
+            userProfilePopover: document.getElementById("userProfilePopover"),
+            userAvatar: document.getElementById("userAvatar"),
+            userName: document.getElementById("userName"),
+            popoverUserAvatar: document.getElementById("popoverUserAvatar"),
+            popoverUserName: document.getElementById("popoverUserName"),
+            popoverUserEmail: document.getElementById("popoverUserEmail"),
+            signOutButton: document.getElementById("signOutButton"),
+            mobileMenuToggle: document.getElementById("mobileMenuToggle"),
+            sidebar: document.getElementById("sidebar"),
+            sidebarBackdrop: document.getElementById("sidebarBackdrop"),
+            navLinks: document.querySelectorAll(".nav-link"),
+            pageContent: document.getElementById("pageContent"),
+          };
+        }
+
+        function initializeUserProfile() {
+          const { userAvatar, userName } = state.refs;
+          if (!userAvatar || !userName) return;
+
+          const currentUser = TemplateUtils.UserUtils.getCurrentUser();
+          if (currentUser) {
+            userAvatar.textContent =
+              TemplateUtils.UserUtils.getUserInitials(currentUser);
+            userName.textContent =
+              TemplateUtils.UserUtils.getUserDisplayName(currentUser);
+          } else {
+            userAvatar.textContent = "?";
+            userName.textContent = "Guest";
+          }
+        }
+
+        function populatePopover() {
+          const currentUser = TemplateUtils.UserUtils.getCurrentUser();
+          const { popoverUserAvatar, popoverUserName, popoverUserEmail } =
+            state.refs;
+          if (!popoverUserAvatar || !popoverUserName || !popoverUserEmail)
+            return;
+
+          if (currentUser) {
+            popoverUserAvatar.textContent =
+              TemplateUtils.UserUtils.getUserInitials(currentUser);
+            popoverUserName.textContent =
+              TemplateUtils.UserUtils.getUserDisplayName(currentUser);
+            popoverUserEmail.textContent = currentUser.email || "No email";
+          } else {
+            popoverUserAvatar.textContent = "?";
+            popoverUserName.textContent = "Guest";
+            popoverUserEmail.textContent = "Not logged in";
+          }
+        }
+
+        function toggleUserPopover(forceClose = false) {
+          const { userProfilePopover, userProfileButton } = state.refs;
+          if (!userProfilePopover || !userProfileButton) return;
+
+          const shouldOpen = forceClose ? false : !state.popoverVisible;
+          if (shouldOpen) {
+            populatePopover();
+            userProfilePopover.classList.add("visible");
+            userProfileButton.setAttribute("aria-expanded", "true");
+            state.popoverVisible = true;
+            const firstButton = userProfilePopover.querySelector("button");
+            if (firstButton) {
+              setTimeout(() => firstButton.focus(), 50);
+            }
+          } else {
+            userProfilePopover.classList.remove("visible");
+            userProfileButton.setAttribute("aria-expanded", "false");
+            state.popoverVisible = false;
+          }
+        }
+
+        function hideUserPopover() {
+          if (state.popoverVisible) {
+            toggleUserPopover(true);
+          }
+        }
+
+        function toggleMobileSidebar(forceClose = false) {
+          const { sidebar, sidebarBackdrop, mobileMenuToggle } = state.refs;
+          if (!sidebar || !sidebarBackdrop || !mobileMenuToggle) return;
+
+          const shouldOpen = forceClose ? false : !state.sidebarOpen;
+          state.sidebarOpen = shouldOpen;
+
+          sidebar.classList.toggle("open", shouldOpen);
+          sidebarBackdrop.classList.toggle("active", shouldOpen);
+          document.body.classList.toggle("sidebar-open", shouldOpen);
+          mobileMenuToggle.setAttribute(
+            "aria-expanded",
+            shouldOpen ? "true" : "false"
+          );
+        }
+
+        function closeMobileSidebar() {
+          if (state.sidebarOpen) {
+            toggleMobileSidebar(true);
+          }
+        }
+
+        function setActiveNavLink(pageId) {
+          if (!pageId) return;
+          const { navLinks } = state.refs;
+          navLinks?.forEach((link) => {
+            if (link.dataset.page === pageId) {
+              link.classList.add("active", "bg-indigo-50", "text-indigo-600");
+            } else {
+              link.classList.remove("active", "bg-indigo-50", "text-indigo-600");
+            }
+          });
+        }
+
+        TemplateUtils.setActiveNavLink = setActiveNavLink;
+        TemplateUtils.closeMobileSidebar = closeMobileSidebar;
+
+        function handleDocumentClick(event) {
+          const { userProfilePopover, userProfileButton } = state.refs;
+          if (
+            state.popoverVisible &&
+            userProfilePopover &&
+            userProfileButton &&
+            !userProfilePopover.contains(event.target) &&
+            !userProfileButton.contains(event.target)
+          ) {
+            hideUserPopover();
+          }
+        }
+
+        function handleKeydown(event) {
+          if (event.key !== "Escape") return;
+          if (state.popoverVisible) {
+            hideUserPopover();
+            state.refs.userProfileButton?.focus();
+          }
+          if (state.sidebarOpen) {
+            closeMobileSidebar();
+            state.refs.mobileMenuToggle?.focus();
+          }
+        }
+
+        function handleResize() {
+          clearTimeout(state.resizeTimer);
+          state.resizeTimer = setTimeout(() => {
+            if (window.innerWidth >= 768) {
+              closeMobileSidebar();
+            }
+          }, 200);
+        }
+
+        function bindEvents() {
+          const {
+            userProfileButton,
+            mobileMenuToggle,
+            sidebarBackdrop,
+            signOutButton,
+            navLinks,
+          } = state.refs;
+
+          userProfileButton?.addEventListener("click", (event) => {
+            event.stopPropagation();
+            toggleUserPopover();
+          });
+
+          mobileMenuToggle?.addEventListener("click", (event) => {
+            event.stopPropagation();
+            toggleMobileSidebar();
+          });
+
+          sidebarBackdrop?.addEventListener("click", () =>
+            closeMobileSidebar()
+          );
+
+          signOutButton?.addEventListener("click", () => {
+            if (confirm("Are you sure you want to sign out?")) {
+              TemplateUtils.UserUtils.signOut();
+            }
+          });
+
+          navLinks?.forEach((link) => {
+            link.addEventListener("click", () => closeMobileSidebar());
+          });
+
+          document.addEventListener("click", handleDocumentClick);
+          document.addEventListener("keydown", handleKeydown);
+          window.addEventListener("resize", handleResize);
+        }
+
+        function initializePortalTargets() {
+          document.querySelectorAll('[data-portal="body"]').forEach((node) => {
+            if (node.parentElement !== document.body) {
+              document.body.appendChild(node);
+            }
+          });
+        }
+
+        function observePageContent() {
+          const { pageContent } = state.refs;
+          if (!pageContent || typeof MutationObserver !== "function") return;
+
+          const observer = new MutationObserver(() => {
+            if (state.observerFrame) return;
+            state.observerFrame = requestAnimationFrame(() => {
+              state.observerFrame = null;
+              safeLucide(() => window.lucide.createIcons());
+            });
+          });
+
+          observer.observe(pageContent, { childList: true, subtree: true });
+          state.observer = observer;
+        }
+
+        function bootstrap() {
+          cacheRefs();
+          initializePortalTargets();
+          initializeUserProfile();
+          bindEvents();
+          safeLucide(() => window.lucide.createIcons());
+          observePageContent();
+        }
+
+        ready(bootstrap);
+      })();
+    </script>
+  
+
+<script>
+// Utility functions
+function funGetDataSafely(key) {
+  try {
+    const data = localStorage.getItem(key);
+    return data ? JSON.parse(data) : [];
+  } catch (error) {
+    console.error(`Error parsing ${key}:`, error);
+    return [];
+  }
+}
+
+function funSaveData(key, data) {
+  try {
+    localStorage.setItem(key, JSON.stringify(data));
+    return true;
+  } catch (error) {
+    console.error(`Error saving ${key}:`, error);
+    return false;
+  }
+}
+
+function funGenerateId(prefix = 'entity') {
+  return `${prefix}_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+}
+
+function funGenerateOrderId() {
+  const now = new Date();
+  const year = now.getFullYear().toString().slice(-2);
+  const nextYear = (now.getFullYear() + 1).toString().slice(-2);
+  const randomLetters = Array.from({length: 3}, () => String.fromCharCode(65 + Math.floor(Math.random() * 26))).join('');
+  const randomNumber = Math.floor(Math.random() * 9000) + 1000;
+  return `${year}-${nextYear}-${randomLetters}-${randomNumber}`;
+}
+
+function funPortalModalToBody(id) {
+  const el = document.getElementById(id);
+  if (el && el.parentElement !== document.body) document.body.appendChild(el);
+}
+
+function funGetUrlParameter(name) {
+  const urlParams = new URLSearchParams(window.location.search);
+  return urlParams.get(name);
+}
+
+// Global state
+let productCount = 0;
+
+// Initialize page
+document.addEventListener('DOMContentLoaded', () => {
+  // Auto-portal modals
+  document.querySelectorAll('[data-portal="body"]').forEach(el => {
+    if (el.parentElement !== document.body) document.body.appendChild(el);
+  });
+
+  funLoadDropdownData();
+  funInitializeEventListeners();
+  
+  // Set minimum date to today
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('dispatchDate').setAttribute('min', today);
+
+  // Check for copyFrom parameter
+  const copyFromOrderId = funGetUrlParameter('copyFrom');
+  if (copyFromOrderId) {
+    funPopulateFromOrder(copyFromOrderId);
+  } else {
+    // Add initial product row only if not copying from order
+    funAddProductRow();
+  }
+});
+
+function funPopulateFromOrder(orderId) {
+  try {
+    const orders = funGetDataSafely('orders');
+    const sourceOrder = orders.find(order => order.id === orderId);
+    
+    if (!sourceOrder) {
+      console.warn(`Order with ID ${orderId} not found`);
+      funAddProductRow(); // Add default product row if order not found
+      return;
+    }
+
+    // Clear existing products first
+    document.getElementById('productsContainer').innerHTML = '';
+    productCount = 0;
+
+    // Populate basic order fields
+    document.getElementById('customerSelect').value = sourceOrder.customerId || '';
+    document.getElementById('supplierSelect').value = sourceOrder.supplierId || '';
+    document.getElementById('transportSelect').value = sourceOrder.transportProviderId || '';
+    document.getElementById('dharaApplied').value = sourceOrder.dharaApplied || '';
+    
+    // Set dispatch date to today (new order should have new dispatch date)
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('dispatchDate').value = today;
+
+    // Populate shipping address if exists
+    if (sourceOrder.shippingReceiverName) {
+      document.getElementById('shippingReceiverName').value = sourceOrder.shippingReceiverName || '';
+      document.getElementById('shippingStreet').value = sourceOrder.shippingStreet || '';
+      document.getElementById('shippingCity').value = sourceOrder.shippingCity || '';
+      document.getElementById('shippingState').value = sourceOrder.shippingState || '';
+      document.getElementById('shippingPinCode').value = sourceOrder.shippingPinCode || '';
+    }
+
+    // Populate notes
+    document.getElementById('notes').value = sourceOrder.notes || '';
+
+    // Populate products
+    if (sourceOrder.products && sourceOrder.products.length > 0) {
+      sourceOrder.products.forEach(product => {
+        funAddProductRow();
+        const newRow = document.querySelector(`.product-row[data-product-id="${productCount}"]`);
+        funPopulateProductRow(newRow, product, productCount);
+      });
+    } else {
+      // Add at least one empty product row
+      funAddProductRow();
+    }
+
+    // Recalculate totals
+    funCalculateTotal();
+
+    // Show notification that order was copied
+    setTimeout(() => {
+      alert(`Order data copied from ${sourceOrder.orderId}. Please review and modify as needed.`);
+    }, 100);
+
+  } catch (error) {
+    console.error('Error populating from order:', error);
+    alert('Error copying order data. Please try again.');
+    // Add default product row on error
+    if (productCount === 0) {
+      funAddProductRow();
+    }
+  }
+}
+
+function funPopulateProductRow(productRow, productData, rowId) {
+  try {
+    // Populate basic product fields
+    productRow.querySelector(`[name="productName_${rowId}"]`).value = productData.productName || '';
+    productRow.querySelector(`[name="quantity_${rowId}"]`).value = productData.quantity || '';
+    productRow.querySelector(`[name="numberOfDesigns_${rowId}"]`).value = productData.numberOfDesigns || '';
+    productRow.querySelector(`[name="rate_${rowId}"]`).value = productData.rate || '';
+    productRow.querySelector(`[name="unitOfCut_${rowId}"]`).value = productData.unitOfCut || '';
+    productRow.querySelector(`[name="cut_${rowId}"]`).value = productData.cut || '';
+    productRow.querySelector(`[name="fold_${rowId}"]`).value = productData.fold || '';
+    productRow.querySelector(`[name="packingStyle_${rowId}"]`).value = productData.packingStyle || '';
+
+    // Populate colors
+    if (productData.color) {
+      try {
+        const colors = JSON.parse(productData.color);
+        const colorsContainer = productRow.querySelector('.colors-container');
+        
+        // Clear existing color entries
+        colorsContainer.innerHTML = '';
+        
+        // Add color entries
+        let isFirst = true;
+        Object.entries(colors).forEach(([colorName, quantity]) => {
+          const colorEntry = document.createElement('div');
+          colorEntry.className = 'color-entry flex gap-2';
+          
+          colorEntry.innerHTML = `
+            <input type="text" 
+                   placeholder="Color name" 
+                   value="${colorName}"
+                   class="color-name flex-1 px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-600 focus:border-transparent">
+            <input type="number" 
+                   placeholder="Quantity" 
+                   value="${quantity}"
+                   class="color-quantity w-24 px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-600 focus:border-transparent" 
+                   min="1">
+            <button type="button" class="${isFirst ? 'add-color px-3 py-2 bg-green-100 text-green-700' : 'remove-color px-3 py-2 bg-red-100 text-red-700'} rounded-lg hover:bg-green-200 transition-colors">
+              <i data-lucide="${isFirst ? 'plus' : 'trash-2'}" class="w-4 h-4"></i>
+            </button>
+          `;
+          
+          colorsContainer.appendChild(colorEntry);
+          
+          // Add event listener
+          const button = colorEntry.querySelector('button');
+          if (isFirst) {
+            button.addEventListener('click', () => funAddColorEntry(productRow));
+          } else {
+            button.addEventListener('click', () => colorEntry.remove());
+          }
+          
+          isFirst = false;
+        });
+
+        // If no colors, add default empty entry
+        if (Object.keys(colors).length === 0) {
+          funAddDefaultColorEntry(colorsContainer, productRow);
+        }
+
+      } catch (colorError) {
+        console.error('Error parsing color data:', colorError);
+        funAddDefaultColorEntry(productRow.querySelector('.colors-container'), productRow);
+      }
+    } else {
+      funAddDefaultColorEntry(productRow.querySelector('.colors-container'), productRow);
+    }
+
+    // Calculate product total
+    funCalculateProductTotal(productRow);
+
+    // Recreate icons for the populated row
+    if (typeof window.lucide?.createIcons === 'function') {
+      window.lucide.createIcons();
+    }
+
+  } catch (error) {
+    console.error('Error populating product row:', error);
+  }
+}
+
+function funAddDefaultColorEntry(colorsContainer, productRow) {
+  const colorEntry = document.createElement('div');
+  colorEntry.className = 'color-entry flex gap-2';
+  
+  colorEntry.innerHTML = `
+    <input type="text" 
+           placeholder="Color name" 
+           class="color-name flex-1 px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-600 focus:border-transparent">
+    <input type="number" 
+           placeholder="Quantity" 
+           class="color-quantity w-24 px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-600 focus:border-transparent" 
+           min="1">
+    <button type="button" class="add-color px-3 py-2 bg-green-100 text-green-700 rounded-lg hover:bg-green-200 transition-colors">
+      <i data-lucide="plus" class="w-4 h-4"></i>
+    </button>
+  `;
+  
+  colorsContainer.appendChild(colorEntry);
+  
+  // Add event listener
+  colorEntry.querySelector('.add-color').addEventListener('click', () => funAddColorEntry(productRow));
+  
+  if (typeof window.lucide?.createIcons === 'function') {
+    window.lucide.createIcons();
+  }
+}
+
+function funLoadDropdownData() {
+  // Load customers
+  const customers = funGetDataSafely('customers').filter(c => c.isActive);
+  const customerSelect = document.getElementById('customerSelect');
+  customerSelect.innerHTML = '<option value="">Select Customer</option>';
+  customers.forEach(customer => {
+    const option = document.createElement('option');
+    option.value = customer.id;
+    option.textContent = customer.name;
+    customerSelect.appendChild(option);
+  });
+
+  // Load suppliers
+  const suppliers = funGetDataSafely('suppliers').filter(s => s.isActive);
+  const supplierSelect = document.getElementById('supplierSelect');
+  supplierSelect.innerHTML = '<option value="">Select Supplier</option>';
+  suppliers.forEach(supplier => {
+    const option = document.createElement('option');
+    option.value = supplier.id;
+    option.textContent = supplier.name;
+    supplierSelect.appendChild(option);
+  });
+
+  // Load transport providers
+  const transportProviders = funGetDataSafely('transportProviders').filter(t => t.isActive);
+  const transportSelect = document.getElementById('transportSelect');
+  transportSelect.innerHTML = '<option value="">Select Transport Provider</option>';
+  transportProviders.forEach(transport => {
+    const option = document.createElement('option');
+    option.value = transport.id;
+    option.textContent = transport.name;
+    transportSelect.appendChild(option);
+  });
+}
+
+function funInitializeEventListeners() {
+  // Add product button
+  document.getElementById('addProductBtn').addEventListener('click', funAddProductRow);
+
+  // Party addition buttons
+  document.getElementById('addCustomerBtn').addEventListener('click', () => funShowModal('addCustomerModal'));
+  document.getElementById('addSupplierBtn').addEventListener('click', () => funShowModal('addSupplierModal'));
+  document.getElementById('addTransportBtn').addEventListener('click', () => funShowModal('addTransportModal'));
+
+  // Modal close buttons
+  document.getElementById('closeCustomerModal').addEventListener('click', () => funHideModal('addCustomerModal'));
+  document.getElementById('closeSupplierModal').addEventListener('click', () => funHideModal('addSupplierModal'));
+  document.getElementById('closeTransportModal').addEventListener('click', () => funHideModal('addTransportModal'));
+
+  // Cancel buttons in modals
+  document.getElementById('cancelCustomerForm').addEventListener('click', () => funHideModal('addCustomerModal'));
+  document.getElementById('cancelSupplierForm').addEventListener('click', () => funHideModal('addSupplierModal'));
+  document.getElementById('cancelTransportForm').addEventListener('click', () => funHideModal('addTransportModal'));
+
+  // Modal form submissions
+  document.getElementById('customerForm').addEventListener('submit', funHandleCustomerSubmit);
+  document.getElementById('supplierForm').addEventListener('submit', funHandleSupplierSubmit);
+  document.getElementById('transportForm').addEventListener('submit', funHandleTransportSubmit);
+
+  // Main form submission
+  document.getElementById('orderForm').addEventListener('submit', funHandleOrderSubmit);
+
+  // Confirmation modal buttons
+  document.getElementById('goToHomeBtn').addEventListener('click', () => window.location.href = 'dashboard.html');
+  document.getElementById('shareReceiptBtn').addEventListener('click', funShareReceipt);
+}
+
+function funAddProductRow() {
+  productCount++;
+  const container = document.getElementById('productsContainer');
+  const productRow = document.createElement('div');
+  productRow.className = 'product-row border border-slate-200 rounded-lg p-4 space-y-4';
+  productRow.setAttribute('data-product-id', productCount);
+
+  productRow.innerHTML = `
+    <div class="flex justify-between items-center mb-4">
+      <h3 class="font-medium text-slate-900">Product ${productCount}</h3>
+      ${productCount > 1 ? `<button type="button" class="remove-product text-red-500 hover:text-red-700">
+        <i data-lucide="trash-2" class="w-4 h-4"></i>
+      </button>` : ''}
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div>
+        <label class="block text-sm font-medium text-slate-900 mb-2">Product Name <span class="text-red-500">*</span></label>
+        <input type="text" 
+               name="productName_${productCount}" 
+               class="product-name-input w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-600 focus:border-transparent" 
+               placeholder="Enter product name..." 
+               required
+               autocomplete="off">
+        <div class="autocomplete-suggestions absolute z-10 bg-white border border-slate-200 rounded-lg shadow-lg mt-1 max-h-48 overflow-y-auto hidden"></div>
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium text-slate-900 mb-2">Quantity <span class="text-red-500">*</span></label>
+        <input type="number" 
+               name="quantity_${productCount}" 
+               class="product-quantity w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-600 focus:border-transparent" 
+               placeholder="Enter quantity" 
+               required 
+               min="1">
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium text-slate-900 mb-2">Number of Designs <span class="text-red-500">*</span></label>
+        <input type="number" 
+               name="numberOfDesigns_${productCount}" 
+               class="product-designs w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-600 focus:border-transparent" 
+               placeholder="Enter number of designs" 
+               required 
+               min="1">
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium text-slate-900 mb-2">Rate <span class="text-red-500">*</span></label>
+        <input type="number" 
+               name="rate_${productCount}" 
+               class="product-rate w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-600 focus:border-transparent" 
+               placeholder="Enter rate" 
+               required 
+               min="0" 
+               step="0.01">
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium text-slate-900 mb-2">Unit of Cut <span class="text-red-500">*</span></label>
+        <select name="unitOfCut_${productCount}" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-600 focus:border-transparent" required>
+          <option value="">Select Unit</option>
+          <option value="Per Meter">Per Meter</option>
+          <option value="Per Kg">Per Kg</option>
+          <option value="Per Yard">Per Yard</option>
+          <option value="Per Piece">Per Piece</option>
+          <option value="No Less Fold">No Less Fold</option>
+        </select>
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium text-slate-900 mb-2">Cut <span class="text-red-500">*</span></label>
+        <input type="text" 
+               name="cut_${productCount}" 
+               class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-600 focus:border-transparent" 
+               placeholder="Enter cut measurement" 
+               required>
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium text-slate-900 mb-2">Fold <span class="text-red-500">*</span></label>
+        <input type="text" 
+               name="fold_${productCount}" 
+               class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-600 focus:border-transparent" 
+               placeholder="Enter fold measurement" 
+               required>
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium text-slate-900 mb-2">Packing Style <span class="text-red-500">*</span></label>
+        <select name="packingStyle_${productCount}" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-600 focus:border-transparent" required>
+          <option value="">Select Packing Style</option>
+          <option value="Lump">Lump</option>
+          <option value="Roll">Roll</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Color Section -->
+    <div>
+      <label class="block text-sm font-medium text-slate-900 mb-2">Colors</label>
+      <div class="colors-container space-y-2">
+        <div class="color-entry flex gap-2">
+          <input type="text" 
+                 placeholder="Color name" 
+                 class="color-name flex-1 px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-600 focus:border-transparent">
+          <input type="number" 
+                 placeholder="Quantity" 
+                 class="color-quantity w-24 px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-600 focus:border-transparent" 
+                 min="1">
+          <button type="button" class="add-color px-3 py-2 bg-green-100 text-green-700 rounded-lg hover:bg-green-200 transition-colors">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Product Total Display -->
+    <div class="bg-slate-50 p-3 rounded-lg">
+      <div class="flex justify-between items-center">
+        <span class="text-sm font-medium text-slate-900">Product Total:</span>
+        <span class="product-total font-semibold text-slate-900">₹0.00</span>
+      </div>
+    </div>
+  `;
+
+  container.appendChild(productRow);
+
+  // Initialize event listeners for this row
+  funInitializeProductRowEvents(productRow, productCount);
+
+  // Recreate icons for new elements
+  if (typeof window.lucide?.createIcons === 'function') {
+    window.lucide.createIcons();
+  }
+}
+
+function funInitializeProductRowEvents(productRow, rowId) {
+  // Remove product button
+  const removeBtn = productRow.querySelector('.remove-product');
+  if (removeBtn) {
+    removeBtn.addEventListener('click', () => {
+      productRow.remove();
+      funCalculateTotal();
+    });
+  }
+
+  // Add color button
+  const addColorBtn = productRow.querySelector('.add-color');
+  addColorBtn.addEventListener('click', () => funAddColorEntry(productRow));
+
+  // Product name autocomplete
+  const productNameInput = productRow.querySelector('.product-name-input');
+  const rateInput = productRow.querySelector('.product-rate');
+  
+  productNameInput.addEventListener('input', (e) => funHandleProductAutocomplete(e, productRow));
+  productNameInput.addEventListener('blur', () => {
+    setTimeout(() => {
+      const suggestions = productRow.querySelector('.autocomplete-suggestions');
+      if (suggestions) suggestions.classList.add('hidden');
+    }, 200);
+  });
+
+  // Calculation inputs
+  const calcInputs = productRow.querySelectorAll('.product-quantity, .product-designs, .product-rate');
+  calcInputs.forEach(input => {
+    input.addEventListener('input', () => {
+      funCalculateProductTotal(productRow);
+      funCalculateTotal();
+    });
+  });
+}
+
+function funHandleProductAutocomplete(event, productRow) {
+  const query = event.target.value.toLowerCase();
+  const suggestions = productRow.querySelector('.autocomplete-suggestions');
+  const rateInput = productRow.querySelector('.product-rate');
+  
+  if (query.length < 2) {
+    suggestions.classList.add('hidden');
+    return;
+  }
+
+  const itemMaster = funGetDataSafely('itemMaster');
+  const suppliers = funGetDataSafely('suppliers');
+  
+  const matches = itemMaster.filter(item => 
+    item.productName.toLowerCase().includes(query)
+  );
+
+  if (matches.length === 0) {
+    suggestions.classList.add('hidden');
+    return;
+  }
+
+  suggestions.innerHTML = '';
+  matches.forEach(item => {
+    const supplier = suppliers.find(s => s.id === item.supplierId);
+    const suggestionDiv = document.createElement('div');
+    suggestionDiv.className = 'p-3 hover:bg-slate-50 cursor-pointer border-b border-slate-100 last:border-b-0';
+    suggestionDiv.innerHTML = `
+      <div class="font-medium text-slate-900">${item.productName}</div>
+      <div class="text-sm text-slate-500">Supplier: ${supplier?.name || 'Unknown'} | Rate: ₹${item.rate}</div>
+    `;
+    
+    suggestionDiv.addEventListener('click', () => {
+      event.target.value = item.productName;
+      rateInput.value = item.rate;
+      suggestions.classList.add('hidden');
+      funCalculateProductTotal(productRow);
+      funCalculateTotal();
+    });
+    
+    suggestions.appendChild(suggestionDiv);
+  });
+
+  suggestions.classList.remove('hidden');
+}
+
+function funAddColorEntry(productRow) {
+  const colorsContainer = productRow.querySelector('.colors-container');
+  const colorEntry = document.createElement('div');
+  colorEntry.className = 'color-entry flex gap-2';
+  
+  colorEntry.innerHTML = `
+    <input type="text" 
+           placeholder="Color name" 
+           class="color-name flex-1 px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-600 focus:border-transparent">
+    <input type="number" 
+           placeholder="Quantity" 
+           class="color-quantity w-24 px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-600 focus:border-transparent" 
+           min="1">
+    <button type="button" class="remove-color px-3 py-2 bg-red-100 text-red-700 rounded-lg hover:bg-red-200 transition-colors">
+      <i data-lucide="trash-2" class="w-4 h-4"></i>
+    </button>
+  `;
+
+  colorsContainer.appendChild(colorEntry);
+
+  // Add remove event listener
+  colorEntry.querySelector('.remove-color').addEventListener('click', () => {
+    colorEntry.remove();
+  });
+
+  // Recreate icons
+  if (typeof window.lucide?.createIcons === 'function') {
+    window.lucide.createIcons();
+  }
+}
+
+function funCalculateProductTotal(productRow) {
+  const quantity = parseFloat(productRow.querySelector('.product-quantity').value) || 0;
+  const designs = parseFloat(productRow.querySelector('.product-designs').value) || 0;
+  const rate = parseFloat(productRow.querySelector('.product-rate').value) || 0;
+  
+  const total = quantity * designs * rate;
+  const totalDisplay = productRow.querySelector('.product-total');
+  totalDisplay.textContent = `₹${total.toLocaleString('en-IN', { minimumFractionDigits: 2 })}`;
+}
+
+function funCalculateTotal() {
+  const productRows = document.querySelectorAll('.product-row');
+  let total = 0;
+  
+  productRows.forEach(row => {
+    const quantity = parseFloat(row.querySelector('.product-quantity').value) || 0;
+    const designs = parseFloat(row.querySelector('.product-designs').value) || 0;
+    const rate = parseFloat(row.querySelector('.product-rate').value) || 0;
+    total += quantity * designs * rate;
+  });
+  
+  document.getElementById('totalAmount').textContent = `₹${total.toLocaleString('en-IN', { minimumFractionDigits: 2 })}`;
+}
+
+function funShowModal(modalId) {
+  const modal = document.getElementById(modalId);
+  if (modal) {
+    modal.classList.remove('hidden');
+  }
+}
+
+function funHideModal(modalId) {
+  const modal = document.getElementById(modalId);
+  if (modal) {
+    modal.classList.add('hidden');
+    // Reset form if exists
+    const form = modal.querySelector('form');
+    if (form) form.reset();
+  }
+}
+
+function funHandleCustomerSubmit(event) {
+  event.preventDefault();
+  const formData = new FormData(event.target);
+  
+  const customerData = {
+    id: funGenerateId('customer'),
+    customId: '',
+    name: formData.get('name') || '',
+    phone: formData.get('phone') || '',
+    email: formData.get('email') || '',
+    address: {
+      street: formData.get('street') || '',
+      city: formData.get('city') || '',
+      state: formData.get('state') || '',
+      pincode: formData.get('pincode') || ''
+    },
+    gstNumber: formData.get('gstNumber') || null,
+    msmeNumber: formData.get('msmeNumber') || null,
+    prefferedTransport: formData.get('prefferedTransport') || '',
+    prefferedPaymentDhara: parseInt(formData.get('prefferedPaymentDhara')) || 0,
+    isActive: true,
+    totalOrders: 0,
+    lastOrderDate: null,
+    createdAt: new Date().toISOString()
+  };
+
+  const customers = funGetDataSafely('customers');
+  customers.push(customerData);
+  
+  if (funSaveData('customers', customers)) {
+    funLoadDropdownData();
+    document.getElementById('customerSelect').value = customerData.id;
+    funHideModal('addCustomerModal');
+    alert('Customer added successfully!');
+  } else {
+    alert('Error adding customer. Please try again.');
+  }
+}
+
+function funHandleSupplierSubmit(event) {
+  event.preventDefault();
+  const formData = new FormData(event.target);
+  
+  const supplierData = {
+    id: funGenerateId('supplier'),
+    customId: '',
+    name: formData.get('name') || '',
+    phone: formData.get('phone') || '',
+    email: formData.get('email') || '',
+    address: {
+      street: formData.get('street') || '',
+      city: formData.get('city') || '',
+      state: formData.get('state') || '',
+      pincode: formData.get('pincode') || ''
+    },
+    gstNumber: formData.get('gstNumber') || null,
+    msmeNumber: formData.get('msmeNumber') || null,
+    businessType: formData.get('businessType') || '',
+    bankName: formData.get('bankName') || null,
+    branchName: formData.get('branchName') || null,
+    accountNumber: formData.get('accountNumber') || null,
+    ifscCode: formData.get('ifscCode') || null,
+    branchCode: formData.get('branchCode') || null,
+    prefferedPaymentDhara: parseInt(formData.get('prefferedPaymentDhara')) || 0,
+    isActive: true,
+    totalOrders: 0,
+    lastOrderDate: null,
+    createdAt: new Date().toISOString()
+  };
+
+  const suppliers = funGetDataSafely('suppliers');
+  suppliers.push(supplierData);
+  
+  if (funSaveData('suppliers', suppliers)) {
+    funLoadDropdownData();
+    document.getElementById('supplierSelect').value = supplierData.id;
+    funHideModal('addSupplierModal');
+    alert('Supplier added successfully!');
+  } else {
+    alert('Error adding supplier. Please try again.');
+  }
+}
+
+function funHandleTransportSubmit(event) {
+  event.preventDefault();
+  const formData = new FormData(event.target);
+  
+  const transportData = {
+    id: funGenerateId('transport'),
+    customId: '',
+    name: formData.get('name') || '',
+    phone: formData.get('phone') || '',
+    email: formData.get('email') || '',
+    address: {
+      street: formData.get('street') || '',
+      city: formData.get('city') || '',
+      state: formData.get('state') || '',
+      pincode: formData.get('pincode') || ''
+    },
+    gstNumber: formData.get('gstNumber') || null,
+    isActive: true,
+    totalOrders: 0,
+    lastOrderDate: null,
+    createdAt: new Date().toISOString()
+  };
+
+  const transportProviders = funGetDataSafely('transportProviders');
+  transportProviders.push(transportData);
+  
+  if (funSaveData('transportProviders', transportProviders)) {
+    funLoadDropdownData();
+    document.getElementById('transportSelect').value = transportData.id;
+    funHideModal('addTransportModal');
+    alert('Transport provider added successfully!');
+  } else {
+    alert('Error adding transport provider. Please try again.');
+  }
+}
+
+function funValidateShippingAddress() {
+  const fields = ['shippingReceiverName', 'shippingStreet', 'shippingCity', 'shippingState', 'shippingPinCode'];
+  const values = fields.map(field => document.getElementById(field).value.trim());
+  const hasAnyValue = values.some(value => value !== '');
+  
+  if (hasAnyValue) {
+    const hasAllValues = values.every(value => value !== '');
+    if (!hasAllValues) {
+      alert('If any shipping address field is filled, all shipping address fields must be completed.');
+      return false;
+    }
+  }
+  
+  return true;
+}
+
+function funCollectProductData() {
+  const productRows = document.querySelectorAll('.product-row');
+  const products = [];
+  
+  for (const row of productRows) {
+    const productId = row.getAttribute('data-product-id');
+    
+    // Collect color data
+    const colorEntries = row.querySelectorAll('.color-entry');
+    const colors = {};
+    colorEntries.forEach(entry => {
+      const colorName = entry.querySelector('.color-name').value.trim();
+      const colorQuantity = parseInt(entry.querySelector('.color-quantity').value) || 0;
+      if (colorName && colorQuantity > 0) {
+        colors[colorName] = colorQuantity;
+      }
+    });
+    
+    const productName = row.querySelector(`[name="productName_${productId}"]`).value.trim();
+    const quantity = parseInt(row.querySelector(`[name="quantity_${productId}"]`).value) || 0;
+    const numberOfDesigns = parseInt(row.querySelector(`[name="numberOfDesigns_${productId}"]`).value) || 0;
+    const rate = parseFloat(row.querySelector(`[name="rate_${productId}"]`).value) || 0;
+    const unitOfCut = row.querySelector(`[name="unitOfCut_${productId}"]`).value;
+    const cut = row.querySelector(`[name="cut_${productId}"]`).value.trim();
+    const fold = row.querySelector(`[name="fold_${productId}"]`).value.trim();
+    const packingStyle = row.querySelector(`[name="packingStyle_${productId}"]`).value;
+    
+    if (!productName || quantity === 0 || numberOfDesigns === 0 || rate === 0 || !unitOfCut || !cut || !fold || !packingStyle) {
+      throw new Error(`Product ${productId} has missing required fields`);
+    }
+    
+    products.push({
+      productName,
+      color: JSON.stringify(colors),
+      quantity,
+      cut,
+      unitOfCut,
+      numberOfDesigns,
+      rate,
+      fold,
+      packingStyle,
+      productTotalAmount: quantity * numberOfDesigns * rate,
+      images: [] // No image upload implemented in this version
+    });
+  }
+  
+  return products;
+}
+
+function funAutoCreateItemMaster(productName, supplierId, rate) {
+  const itemMaster = funGetDataSafely('itemMaster');
+  const existingItem = itemMaster.find(item => 
+    item.productName.toLowerCase() === productName.toLowerCase() && 
+    item.supplierId === supplierId
+  );
+  
+  if (!existingItem) {
+    const newItem = {
+      id: funGenerateId('item'),
+      productName,
+      rate,
+      supplierId
+    };
+    
+    itemMaster.push(newItem);
+    funSaveData('itemMaster', itemMaster);
+  }
+}
+
+function funHandleOrderSubmit(event) {
+  event.preventDefault();
+  
+  try {
+    // Validate basic form fields
+    const customerId = document.getElementById('customerSelect').value;
+    const supplierId = document.getElementById('supplierSelect').value;
+    const transportProviderId = document.getElementById('transportSelect').value;
+    const dharaApplied = parseInt(document.getElementById('dharaApplied').value) || 0;
+    const dispatchDate = document.getElementById('dispatchDate').value;
+    
+    if (!customerId || !supplierId || !transportProviderId || !dispatchDate) {
+      alert('Please fill in all required fields.');
+      return;
+    }
+    
+    // Validate shipping address
+    if (!funValidateShippingAddress()) {
+      return;
+    }
+    
+    // Collect product data
+    const products = funCollectProductData();
+    
+    if (products.length === 0) {
+      alert('Please add at least one product.');
+      return;
+    }
+    
+    // Auto-create item master entries if needed
+    products.forEach(product => {
+      funAutoCreateItemMaster(product.productName, supplierId, product.rate);
+    });
+    
+    // Get current user
+    const currentUser = TemplateUtils?.UserUtils?.getCurrentUser();
+    if (!currentUser) {
+      alert('Unable to get current user information.');
+      return;
+    }
+    
+    // Calculate totals
+    const totalAmount = products.reduce((sum, product) => sum + product.productTotalAmount, 0);
+    const totalDesigns = products.reduce((sum, product) => sum + product.numberOfDesigns, 0);
+    
+    // Create order data
+    const orderData = {
+      id: funGenerateId('order'),
+      orderId: funGenerateOrderId(),
+      status: 'unprocessed',
+      customerId,
+      supplierId,
+      transportProviderId,
+      agentId: currentUser.id,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+      lastStatusUpdate: new Date().toISOString(),
+      dispatchDate: new Date(dispatchDate).toISOString(),
+      expectedDeliveryDate: null,
+      actualDeliveryDate: null,
+      dharaApplied,
+      totalAmount,
+      gstRate: null,
+      gstNumber: null,
+      invoiceNumber: null,
+      invoiceGeneratedAt: null,
+      priority: null,
+      notes: document.getElementById('notes').value.trim() || '',
+      numberOfDesigns: totalDesigns,
+      shippingReceiverName: document.getElementById('shippingReceiverName').value.trim() || null,
+      shippingStreet: document.getElementById('shippingStreet').value.trim() || null,
+      shippingCity: document.getElementById('shippingCity').value.trim() || null,
+      shippingState: document.getElementById('shippingState').value.trim() || null,
+      shippingPinCode: document.getElementById('shippingPinCode').value.trim() || null,
+      deliveryChalanImages: [],
+      products,
+      statusHistory: [
+        {
+          status: 'unprocessed',
+          timestamp: new Date().toISOString(),
+          updatedBy: currentUser.id
+        }
+      ]
+    };
+    
+    // Save order
+    const orders = funGetDataSafely('orders');
+    orders.push(orderData);
+    
+    if (funSaveData('orders', orders)) {
+      // Show confirmation modal
+      document.getElementById('createdOrderId').textContent = orderData.orderId;
+      funShowModal('orderConfirmationModal');
+    } else {
+      alert('Error creating order. Please try again.');
+    }
+    
+  } catch (error) {
+    console.error('Error creating order:', error);
+    alert(error.message || 'Error creating order. Please check all fields and try again.');
+  }
+}
+
+function funShareReceipt() {
+  const orderId = document.getElementById('createdOrderId').textContent;
+  
+  // Simple sharing implementation - in a real app this would generate a PDF
+  const shareData = {
+    title: 'Order Receipt',
+    text: `Order ${orderId} has been created successfully!`,
+    url: window.location.origin
+  };
+  
+  if (navigator.share) {
+    navigator.share(shareData);
+  } else {
+    // Fallback - copy to clipboard
+    navigator.clipboard.writeText(`Order ${orderId} has been created successfully! View at: ${window.location.origin}`);
+    alert('Order information copied to clipboard!');
+  }
+}
+</script></body></html>

@@ -1,0 +1,976 @@
+<html lang="en"><head>
+    <meta charset="UTF-8">
+    <title>Order Management Portal</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style type="text/tailwindcss">
+      @theme {
+        --color-primary: #4f46e5;
+        --color-primary-hover: #4338ca;
+        --color-primary-light: #eef2ff;
+        --color-secondary: #64748b;
+        --color-secondary-dark: #475569;
+        --color-accent: #f59e0b;
+        --color-background: #f8fafc;
+        --color-surface: #ffffff;
+        --color-neutral-border: #e2e8f0;
+        --color-neutral-on-background: #0f172a;
+        --color-neutral-on-surface: #1e293b;
+        --color-success: #10b981;
+        --color-success-light: #d1fae5;
+        --color-warning: #f59e0b;
+        --color-warning-light: #fef3c7;
+        --color-error: #ef4444;
+        --color-error-light: #fee2e2;
+        --color-info: #3b82f6;
+        --color-info-light: #dbeafe;
+
+        --header-height: 4rem;
+        --sidebar-width: 16rem;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      ::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+      }
+      ::-webkit-scrollbar-track {
+        background: #f1f1f1;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #cbd5e1;
+        border-radius: 4px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: #94a3b8;
+      }
+
+      .app-header {
+        height: var(--header-height);
+      }
+      .app-sidebar {
+        top: var(--header-height);
+        width: var(--sidebar-width);
+        height: calc(100vh - var(--header-height));
+        overflow-y: auto;
+        overflow-x: hidden;
+      }
+      .app-main {
+        margin-top: var(--header-height);
+        min-height: calc(100vh - var(--header-height));
+      }
+      @media (min-width: 768px) {
+        .app-main {
+          margin-left: var(--sidebar-width);
+        }
+      }
+
+      body.sidebar-open {
+        overflow: hidden;
+      }
+
+      @media (max-width: 767px) {
+        .app-sidebar {
+          left: calc(-1 * var(--sidebar-width));
+          transition: left 0.3s ease-in-out;
+        }
+        .app-sidebar.open {
+          left: 0;
+        }
+      }
+
+      .nav-link.active {
+        border-left: 3px solid var(--color-primary);
+        padding-left: calc(1rem - 3px);
+      }
+
+      .popover {
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(-8px);
+        transition: opacity 0.2s ease-in-out, transform 0.2s ease-in-out,
+          visibility 0.2s ease-in-out;
+      }
+      .popover.visible {
+        opacity: 1;
+        visibility: visible;
+        transform: translateY(0);
+      }
+
+      .sidebar-backdrop {
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 0.3s ease-in-out, visibility 0.3s ease-in-out;
+      }
+      .sidebar-backdrop.active {
+        opacity: 1;
+        visibility: visible;
+      }
+    </style>
+  <title>Add Customer</title></head>
+  <body class="bg-slate-50 text-slate-900 overflow-x-hidden">
+    <header class="app-header fixed top-0 left-0 right-0 bg-white border-b border-slate-200 z-40">
+      <div class="h-full max-w-[1920px] mx-auto px-4 md:px-6 flex justify-between items-center">
+        <div class="flex items-center gap-3">
+          <button id="mobileMenuToggle" class="flex items-center justify-center w-10 h-10 rounded-md text-slate-500 hover:bg-slate-100 hover:text-slate-900 transition-all duration-200 cursor-pointer border-0 bg-transparent md:hidden focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600 focus-visible:outline-offset-2" aria-label="Toggle navigation menu" aria-expanded="false">
+            <i data-lucide="menu" class="w-6 h-6"></i>
+          </button>
+
+          <div class="flex items-center gap-3">
+            <div class="w-8 h-8 bg-indigo-600 rounded-lg flex items-center justify-center">
+              <svg viewBox="0 0 400 400" width="20" height="20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="56" y="56" width="288" height="288" rx="32" fill="none" stroke="#ffffff" stroke-width="20"></rect>
+                <rect x="106" y="114" width="188" height="32" rx="8" fill="#ffffff"></rect>
+                <rect x="106" y="176" width="160" height="32" rx="8" fill="#ffffff"></rect>
+                <rect x="106" y="238" width="100" height="32" rx="8" fill="#ffffff"></rect>
+                <circle cx="313" cy="130" r="8" fill="#f59e0b"></circle>
+              </svg>
+            </div>
+            <h1 class="text-lg md:text-xl font-bold text-slate-900">
+              Order Management
+            </h1>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 md:gap-3">
+          <button id="userProfileButton" class="flex items-center gap-3 px-3 py-2 rounded-lg border border-transparent hover:bg-slate-50 hover:border-slate-200 transition-all duration-200 cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600 focus-visible:outline-offset-2" aria-label="User profile menu" aria-expanded="false" aria-haspopup="true">
+            <div id="userAvatar" class="w-8 h-8 bg-indigo-600 text-white rounded-full flex items-center justify-center text-sm font-semibold shrink-0"></div>
+            <div class="hidden sm:flex flex-col items-start">
+              <div id="userName" class="text-sm font-medium text-slate-900"></div>
+            </div>
+            <i data-lucide="chevron-down" class="w-4 h-4 text-slate-500 hidden sm:block"></i>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div id="userProfilePopover" class="popover absolute top-[4.5rem] right-4 md:right-6 w-72 bg-white border border-slate-200 rounded-lg shadow-xl z-50" role="dialog" aria-labelledby="popoverUserName" data-portal="body">
+      <div class="p-4">
+        <div class="flex items-center gap-3 pb-3 mb-3 border-b border-slate-100">
+          <div id="popoverUserAvatar" class="w-8 h-8 bg-indigo-600 text-white rounded-full flex items-center justify-center text-sm font-semibold shrink-0"></div>
+          <div class="flex-1 min-w-0">
+            <div id="popoverUserName" class="font-semibold text-slate-900 truncate"></div>
+            <div id="popoverUserEmail" class="text-xs text-slate-500 truncate"></div>
+          </div>
+        </div>
+
+        <div class="space-y-1">
+          <button id="signOutButton" class="w-full flex items-center gap-3 px-3 py-2 text-sm font-medium text-red-500 hover:bg-red-50 rounded-md transition-all duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600 focus-visible:outline-offset-2">
+            <i data-lucide="log-out" class="w-4 h-4"></i>
+            Sign Out
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div id="sidebarBackdrop" class="sidebar-backdrop fixed inset-0 bg-black/50 z-20 md:hidden" style="top: var(--header-height)"></div>
+
+    <aside id="sidebar" class="app-sidebar fixed left-0 bg-white border-r border-slate-200 overflow-y-auto z-30 transition-transform duration-300 ease-in-out">
+      <nav class="p-4" role="navigation" aria-label="Main navigation">
+        <div class="py-6 border-b border-slate-100 first:pt-0 last:border-b-0">
+          <div class="px-4 pb-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
+            Main
+          </div>
+          <div class="space-y-1">
+            <a href="dashboard.html" class="nav-link flex items-center gap-3 px-4 py-3 text-sm font-medium text-slate-700 hover:bg-slate-100 hover:text-indigo-600 rounded-lg transition-all duration-200 no-underline active bg-indigo-50 text-indigo-600" data-page="dashboard">
+              <i data-lucide="home" class="w-5 h-5"></i>
+              <span>Dashboard</span>
+            </a>
+            <a href="orders_list.html" class="nav-link flex items-center gap-3 px-4 py-3 text-sm font-medium text-slate-700 hover:bg-slate-100 hover:text-indigo-600 rounded-lg transition-all duration-200 no-underline" data-page="orders_list">
+              <i data-lucide="package" class="w-5 h-5"></i>
+              <span>Orders</span>
+            </a>
+            <a href="pending_orders.html" class="nav-link flex items-center gap-3 px-4 py-3 text-sm font-medium text-slate-700 hover:bg-slate-100 hover:text-indigo-600 rounded-lg transition-all duration-200 no-underline" data-page="pending_orders">
+              <i data-lucide="clock" class="w-5 h-5"></i>
+              <span>Pending Orders</span>
+            </a>
+            <a href="entity_management.html" class="nav-link flex items-center gap-3 px-4 py-3 text-sm font-medium text-slate-700 hover:bg-slate-100 hover:text-indigo-600 rounded-lg transition-all duration-200 no-underline" data-page="entity_management">
+              <i data-lucide="users" class="w-5 h-5"></i>
+              <span>Entity Management</span>
+            </a>
+            <a href="item_master_list.html" class="nav-link flex items-center gap-3 px-4 py-3 text-sm font-medium text-slate-700 hover:bg-slate-100 hover:text-indigo-600 rounded-lg transition-all duration-200 no-underline" data-page="item_master_list">
+              <i data-lucide="box" class="w-5 h-5"></i>
+              <span>Item Master</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="py-6 border-b border-slate-100 last:border-b-0">
+          <div class="px-4 pb-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
+            Quick Actions
+          </div>
+          <div class="space-y-1">
+            <a href="create_order.html" class="nav-link flex items-center gap-3 px-4 py-3 text-sm font-medium text-slate-700 hover:bg-slate-100 hover:text-indigo-600 rounded-lg transition-all duration-200 no-underline" data-page="create_order">
+              <i data-lucide="plus-circle" class="w-5 h-5"></i>
+              <span>Create Order</span>
+            </a>
+          </div>
+        </div>
+      </nav>
+    </aside>
+
+    <main class="app-main p-6" id="pageContent" role="main"><nav class="flex items-center space-x-2 text-sm text-gray-600 mb-6" aria-label="Breadcrumb">
+  <a href="dashboard.html" class="hover:text-gray-900">Home</a>
+  <i data-lucide="chevron-right" class="w-4 h-4"></i>
+  <a href="entity_management.html?tab=customers" class="hover:text-gray-900">Entity Management</a>
+  <i data-lucide="chevron-right" class="w-4 h-4"></i>
+  <span class="text-gray-900 font-medium">Add Customer</span>
+</nav>
+
+<!-- Back Button -->
+<button onclick="history.back()" class="inline-flex items-center text-gray-600 hover:text-gray-900 mb-4 transition-colors">
+  <i data-lucide="arrow-left" class="w-4 h-4 mr-2"></i>
+  Back
+</button>
+
+<!-- Page Title -->
+<h1 class="text-2xl font-bold text-gray-900 mb-6">Add Customer</h1>
+
+<!-- Customer Form -->
+<div class="bg-white rounded-lg shadow-sm border border-slate-200">
+  <form id="customerForm" class="p-6 space-y-8">
+    
+    <!-- Section 1: Basic Information -->
+    <div class="space-y-6">
+      <div class="border-b border-slate-200 pb-4">
+        <button type="button" class="flex items-center justify-between w-full text-left" onclick="funToggleSection('basicInfo')">
+          <h2 class="text-lg font-semibold text-slate-900">Basic Information</h2>
+          <i data-lucide="chevron-down" class="w-5 h-5 text-slate-500 transition-transform" id="basicInfoIcon"></i>
+        </button>
+      </div>
+      <div id="basicInfoContent" class="space-y-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div>
+            <label for="customerName" class="block text-sm font-medium text-slate-700 mb-2">
+              Customer Name <span class="text-red-500">*</span>
+            </label>
+            <input type="text" id="customerName" name="name" required="" class="w-full px-3 py-2 border border-slate-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" placeholder="Enter customer name">
+            <div class="text-red-500 text-xs mt-1 hidden" id="customerNameError">Customer name is required</div>
+          </div>
+          <div>
+            <label for="customId" class="block text-sm font-medium text-slate-700 mb-2">
+              Custom ID
+            </label>
+            <input type="text" id="customId" name="customId" class="w-full px-3 py-2 border border-slate-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" placeholder="Enter custom ID (optional)">
+          </div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div>
+            <label for="customerPhone" class="block text-sm font-medium text-slate-700 mb-2">
+              Phone Number <span class="text-red-500">*</span>
+            </label>
+            <input type="tel" id="customerPhone" name="phone" required="" class="w-full px-3 py-2 border border-slate-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" placeholder="Enter phone number">
+            <div class="text-red-500 text-xs mt-1 hidden" id="customerPhoneError">Phone number is required</div>
+          </div>
+          <div>
+            <label for="customerEmail" class="block text-sm font-medium text-slate-700 mb-2">
+              Email Address <span class="text-red-500">*</span>
+            </label>
+            <input type="email" id="customerEmail" name="email" required="" class="w-full px-3 py-2 border border-slate-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" placeholder="Enter email address">
+            <div class="text-red-500 text-xs mt-1 hidden" id="customerEmailError">Valid email address is required</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 2: Address -->
+    <div class="space-y-6">
+      <div class="border-b border-slate-200 pb-4">
+        <button type="button" class="flex items-center justify-between w-full text-left" onclick="funToggleSection('address')">
+          <h2 class="text-lg font-semibold text-slate-900">Address</h2>
+          <i data-lucide="chevron-down" class="w-5 h-5 text-slate-500 transition-transform" id="addressIcon"></i>
+        </button>
+      </div>
+      <div id="addressContent" class="space-y-6">
+        <div>
+          <label for="street" class="block text-sm font-medium text-slate-700 mb-2">
+            Street Address <span class="text-red-500">*</span>
+          </label>
+          <input type="text" id="street" name="street" required="" class="w-full px-3 py-2 border border-slate-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" placeholder="Enter street address">
+          <div class="text-red-500 text-xs mt-1 hidden" id="streetError">Street address is required</div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div>
+            <label for="city" class="block text-sm font-medium text-slate-700 mb-2">
+              City <span class="text-red-500">*</span>
+            </label>
+            <input type="text" id="city" name="city" required="" class="w-full px-3 py-2 border border-slate-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" placeholder="Enter city">
+            <div class="text-red-500 text-xs mt-1 hidden" id="cityError">City is required</div>
+          </div>
+          <div>
+            <label for="state" class="block text-sm font-medium text-slate-700 mb-2">
+              State <span class="text-red-500">*</span>
+            </label>
+            <input type="text" id="state" name="state" required="" class="w-full px-3 py-2 border border-slate-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" placeholder="Enter state">
+            <div class="text-red-500 text-xs mt-1 hidden" id="stateError">State is required</div>
+          </div>
+          <div>
+            <label for="pincode" class="block text-sm font-medium text-slate-700 mb-2">
+              Pincode <span class="text-red-500">*</span>
+            </label>
+            <input type="text" id="pincode" name="pincode" required="" pattern="[0-9]{6}" class="w-full px-3 py-2 border border-slate-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" placeholder="Enter pincode">
+            <div class="text-red-500 text-xs mt-1 hidden" id="pincodeError">Valid pincode is required</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 3: Business Details -->
+    <div class="space-y-6">
+      <div class="border-b border-slate-200 pb-4">
+        <button type="button" class="flex items-center justify-between w-full text-left" onclick="funToggleSection('businessDetails')">
+          <h2 class="text-lg font-semibold text-slate-900">Business Details</h2>
+          <i data-lucide="chevron-down" class="w-5 h-5 text-slate-500 transition-transform" id="businessDetailsIcon"></i>
+        </button>
+      </div>
+      <div id="businessDetailsContent" class="space-y-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div>
+            <label for="gstNumber" class="block text-sm font-medium text-slate-700 mb-2">
+              GST Number
+            </label>
+            <input type="text" id="gstNumber" name="gstNumber" class="w-full px-3 py-2 border border-slate-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" placeholder="Enter GST number (optional)">
+          </div>
+          <div>
+            <label for="msmeNumber" class="block text-sm font-medium text-slate-700 mb-2">
+              MSME Number
+            </label>
+            <input type="text" id="msmeNumber" name="msmeNumber" class="w-full px-3 py-2 border border-slate-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" placeholder="Enter MSME number (optional)">
+          </div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div>
+            <label for="prefferedTransport" class="block text-sm font-medium text-slate-700 mb-2">
+              Preferred Transport
+            </label>
+            <input type="text" id="prefferedTransport" name="prefferedTransport" class="w-full px-3 py-2 border border-slate-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" placeholder="Enter preferred transport provider">
+          </div>
+          <div>
+            <label for="prefferedPaymentDhara" class="block text-sm font-medium text-slate-700 mb-2">
+              Preferred Payment Dhara
+            </label>
+            <input type="number" id="prefferedPaymentDhara" name="prefferedPaymentDhara" min="0" class="w-full px-3 py-2 border border-slate-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" placeholder="Enter payment dhara value">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 4: Advanced Options -->
+    <div class="space-y-6">
+      <div class="border-b border-slate-200 pb-4">
+        <button type="button" class="flex items-center justify-between w-full text-left" onclick="funToggleSection('advancedOptions')">
+          <h2 class="text-lg font-semibold text-slate-900">Advanced Options</h2>
+          <i data-lucide="chevron-down" class="w-5 h-5 text-slate-500 transition-transform" id="advancedOptionsIcon"></i>
+        </button>
+      </div>
+      <div id="advancedOptionsContent" class="space-y-6">
+        <div class="flex items-center">
+          <input type="checkbox" id="isActive" name="isActive" checked="" class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-slate-300 rounded">
+          <label for="isActive" class="ml-3 text-sm font-medium text-slate-700">
+            Active Customer
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Form Actions -->
+    <div class="flex flex-col sm:flex-row gap-3 pt-6 border-t border-slate-200">
+      <button type="submit" id="saveButton" class="flex-1 sm:flex-initial inline-flex justify-center items-center px-6 py-3 border border-transparent text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors">
+        <i data-lucide="save" class="w-4 h-4 mr-2"></i>
+        Save Customer
+      </button>
+      <button type="button" onclick="window.location.href='entity_management.html?tab=customers'" class="flex-1 sm:flex-initial inline-flex justify-center items-center px-6 py-3 border border-slate-300 text-sm font-medium rounded-md text-slate-700 bg-white hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors">
+        <i data-lucide="x" class="w-4 h-4 mr-2"></i>
+        Cancel
+      </button>
+    </div>
+  </form>
+</div>
+
+</main>
+
+    <script src="app.js"></script>
+    <script src="app_data.js"></script>
+    <script id="container-script">
+      (function () {
+        const TemplateUtils = (window.TemplateUtils =
+          window.TemplateUtils || {});
+
+        TemplateUtils.UserUtils =
+          TemplateUtils.UserUtils ||
+          (function createUserUtils() {
+            return {
+              getCurrentUser() {
+                try {
+                  let currentUserId = localStorage.getItem("currentUserId");
+                  if (!currentUserId) {
+                    localStorage.setItem("currentUserId", "user_admin_001");
+                    currentUserId = "user_admin_001";
+                  }
+
+                  const users = JSON.parse(localStorage.getItem("users") || "[]");
+                  return users.find(user => user.id === currentUserId) || null;
+                } catch (error) {
+                  console.error("Error retrieving user data:", error);
+                  return null;
+                }
+              },
+              signOut() {
+                try {
+                  localStorage.removeItem("currentUserId");
+                  window.location.reload();
+                } catch (error) {
+                  console.error("Error signing out:", error);
+                }
+              },
+              getUserDisplayName(user) {
+                if (!user) return "Guest";
+                return user.firstName && user.lastName
+                  ? `${user.firstName} ${user.lastName}`
+                  : user.firstName || user.lastName || "User";
+              },
+              getUserInitials(user) {
+                if (!user) return "?";
+                const first = user.firstName?.charAt(0) || "";
+                const last = user.lastName?.charAt(0) || "";
+                return (first + last).toUpperCase() || "U";
+              },
+            };
+          })();
+
+        if (TemplateUtils.__bootstrapped) {
+          if (typeof window.lucide?.createIcons === "function") {
+            window.lucide.createIcons();
+          }
+          return;
+        }
+
+        TemplateUtils.__bootstrapped = true;
+
+        const state = {
+          popoverVisible: false,
+          sidebarOpen: false,
+          resizeTimer: null,
+          observerFrame: null,
+          refs: {},
+        };
+
+        function ready(fn) {
+          if (document.readyState === "loading") {
+            document.addEventListener("DOMContentLoaded", fn, { once: true });
+          } else if (typeof queueMicrotask === "function") {
+            queueMicrotask(fn);
+          } else {
+            Promise.resolve().then(fn);
+          }
+        }
+
+        function safeLucide(callback) {
+          if (typeof window.lucide?.createIcons === "function") {
+            callback();
+          }
+        }
+
+        function cacheRefs() {
+          state.refs = {
+            userProfileButton: document.getElementById("userProfileButton"),
+            userProfilePopover: document.getElementById("userProfilePopover"),
+            userAvatar: document.getElementById("userAvatar"),
+            userName: document.getElementById("userName"),
+            popoverUserAvatar: document.getElementById("popoverUserAvatar"),
+            popoverUserName: document.getElementById("popoverUserName"),
+            popoverUserEmail: document.getElementById("popoverUserEmail"),
+            signOutButton: document.getElementById("signOutButton"),
+            mobileMenuToggle: document.getElementById("mobileMenuToggle"),
+            sidebar: document.getElementById("sidebar"),
+            sidebarBackdrop: document.getElementById("sidebarBackdrop"),
+            navLinks: document.querySelectorAll(".nav-link"),
+            pageContent: document.getElementById("pageContent"),
+          };
+        }
+
+        function initializeUserProfile() {
+          const { userAvatar, userName } = state.refs;
+          if (!userAvatar || !userName) return;
+
+          const currentUser = TemplateUtils.UserUtils.getCurrentUser();
+          if (currentUser) {
+            userAvatar.textContent =
+              TemplateUtils.UserUtils.getUserInitials(currentUser);
+            userName.textContent =
+              TemplateUtils.UserUtils.getUserDisplayName(currentUser);
+          } else {
+            userAvatar.textContent = "?";
+            userName.textContent = "Guest";
+          }
+        }
+
+        function populatePopover() {
+          const currentUser = TemplateUtils.UserUtils.getCurrentUser();
+          const { popoverUserAvatar, popoverUserName, popoverUserEmail } =
+            state.refs;
+          if (!popoverUserAvatar || !popoverUserName || !popoverUserEmail)
+            return;
+
+          if (currentUser) {
+            popoverUserAvatar.textContent =
+              TemplateUtils.UserUtils.getUserInitials(currentUser);
+            popoverUserName.textContent =
+              TemplateUtils.UserUtils.getUserDisplayName(currentUser);
+            popoverUserEmail.textContent = currentUser.email || "No email";
+          } else {
+            popoverUserAvatar.textContent = "?";
+            popoverUserName.textContent = "Guest";
+            popoverUserEmail.textContent = "Not logged in";
+          }
+        }
+
+        function toggleUserPopover(forceClose = false) {
+          const { userProfilePopover, userProfileButton } = state.refs;
+          if (!userProfilePopover || !userProfileButton) return;
+
+          const shouldOpen = forceClose ? false : !state.popoverVisible;
+          if (shouldOpen) {
+            populatePopover();
+            userProfilePopover.classList.add("visible");
+            userProfileButton.setAttribute("aria-expanded", "true");
+            state.popoverVisible = true;
+            const firstButton = userProfilePopover.querySelector("button");
+            if (firstButton) {
+              setTimeout(() => firstButton.focus(), 50);
+            }
+          } else {
+            userProfilePopover.classList.remove("visible");
+            userProfileButton.setAttribute("aria-expanded", "false");
+            state.popoverVisible = false;
+          }
+        }
+
+        function hideUserPopover() {
+          if (state.popoverVisible) {
+            toggleUserPopover(true);
+          }
+        }
+
+        function toggleMobileSidebar(forceClose = false) {
+          const { sidebar, sidebarBackdrop, mobileMenuToggle } = state.refs;
+          if (!sidebar || !sidebarBackdrop || !mobileMenuToggle) return;
+
+          const shouldOpen = forceClose ? false : !state.sidebarOpen;
+          state.sidebarOpen = shouldOpen;
+
+          sidebar.classList.toggle("open", shouldOpen);
+          sidebarBackdrop.classList.toggle("active", shouldOpen);
+          document.body.classList.toggle("sidebar-open", shouldOpen);
+          mobileMenuToggle.setAttribute(
+            "aria-expanded",
+            shouldOpen ? "true" : "false"
+          );
+        }
+
+        function closeMobileSidebar() {
+          if (state.sidebarOpen) {
+            toggleMobileSidebar(true);
+          }
+        }
+
+        function setActiveNavLink(pageId) {
+          if (!pageId) return;
+          const { navLinks } = state.refs;
+          navLinks?.forEach((link) => {
+            if (link.dataset.page === pageId) {
+              link.classList.add("active", "bg-indigo-50", "text-indigo-600");
+            } else {
+              link.classList.remove("active", "bg-indigo-50", "text-indigo-600");
+            }
+          });
+        }
+
+        TemplateUtils.setActiveNavLink = setActiveNavLink;
+        TemplateUtils.closeMobileSidebar = closeMobileSidebar;
+
+        function handleDocumentClick(event) {
+          const { userProfilePopover, userProfileButton } = state.refs;
+          if (
+            state.popoverVisible &&
+            userProfilePopover &&
+            userProfileButton &&
+            !userProfilePopover.contains(event.target) &&
+            !userProfileButton.contains(event.target)
+          ) {
+            hideUserPopover();
+          }
+        }
+
+        function handleKeydown(event) {
+          if (event.key !== "Escape") return;
+          if (state.popoverVisible) {
+            hideUserPopover();
+            state.refs.userProfileButton?.focus();
+          }
+          if (state.sidebarOpen) {
+            closeMobileSidebar();
+            state.refs.mobileMenuToggle?.focus();
+          }
+        }
+
+        function handleResize() {
+          clearTimeout(state.resizeTimer);
+          state.resizeTimer = setTimeout(() => {
+            if (window.innerWidth >= 768) {
+              closeMobileSidebar();
+            }
+          }, 200);
+        }
+
+        function bindEvents() {
+          const {
+            userProfileButton,
+            mobileMenuToggle,
+            sidebarBackdrop,
+            signOutButton,
+            navLinks,
+          } = state.refs;
+
+          userProfileButton?.addEventListener("click", (event) => {
+            event.stopPropagation();
+            toggleUserPopover();
+          });
+
+          mobileMenuToggle?.addEventListener("click", (event) => {
+            event.stopPropagation();
+            toggleMobileSidebar();
+          });
+
+          sidebarBackdrop?.addEventListener("click", () =>
+            closeMobileSidebar()
+          );
+
+          signOutButton?.addEventListener("click", () => {
+            if (confirm("Are you sure you want to sign out?")) {
+              TemplateUtils.UserUtils.signOut();
+            }
+          });
+
+          navLinks?.forEach((link) => {
+            link.addEventListener("click", () => closeMobileSidebar());
+          });
+
+          document.addEventListener("click", handleDocumentClick);
+          document.addEventListener("keydown", handleKeydown);
+          window.addEventListener("resize", handleResize);
+        }
+
+        function initializePortalTargets() {
+          document.querySelectorAll('[data-portal="body"]').forEach((node) => {
+            if (node.parentElement !== document.body) {
+              document.body.appendChild(node);
+            }
+          });
+        }
+
+        function observePageContent() {
+          const { pageContent } = state.refs;
+          if (!pageContent || typeof MutationObserver !== "function") return;
+
+          const observer = new MutationObserver(() => {
+            if (state.observerFrame) return;
+            state.observerFrame = requestAnimationFrame(() => {
+              state.observerFrame = null;
+              safeLucide(() => window.lucide.createIcons());
+            });
+          });
+
+          observer.observe(pageContent, { childList: true, subtree: true });
+          state.observer = observer;
+        }
+
+        function bootstrap() {
+          cacheRefs();
+          initializePortalTargets();
+          initializeUserProfile();
+          bindEvents();
+          safeLucide(() => window.lucide.createIcons());
+          observePageContent();
+        }
+
+        ready(bootstrap);
+      })();
+    </script>
+  
+
+<script>
+// Utility: portal a modal by id (idempotent)
+function funPortalModalToBody(id){
+  const el = document.getElementById(id);
+  if (el && el.parentElement !== document.body) document.body.appendChild(el);
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  // Auto-portal any modal declaring data-portal="body"
+  document.querySelectorAll('[data-portal="body"]').forEach(el => {
+    if (el.parentElement !== document.body) document.body.appendChild(el);
+  });
+});
+
+// Safe data retrieval from localStorage
+function funGetDataSafely(key) {
+  try {
+    const data = localStorage.getItem(key);
+    return data ? JSON.parse(data) : [];
+  } catch (error) {
+    console.error(`Error parsing ${key}:`, error);
+    return [];
+  }
+}
+
+// Safe form data extraction
+function funGetFormData(formId) {
+  const form = document.getElementById(formId);
+  if (!form) return null;
+  
+  const formData = new FormData(form);
+  const data = {};
+  for (const [key, value] of formData.entries()) {
+    data[key] = value?.toString().trim() || '';
+  }
+  return data;
+}
+
+// Generate unique ID
+function funGenerateId() {
+  return 'customer_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+}
+
+// Toggle section visibility
+function funToggleSection(sectionName) {
+  const content = document.getElementById(sectionName + 'Content');
+  const icon = document.getElementById(sectionName + 'Icon');
+  
+  if (content && icon) {
+    const isHidden = content.style.display === 'none';
+    content.style.display = isHidden ? 'block' : 'none';
+    icon.style.transform = isHidden ? 'rotate(0deg)' : 'rotate(-90deg)';
+  }
+}
+
+// Validate email format
+function funValidateEmail(email) {
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  return emailRegex.test(email);
+}
+
+// Show field error
+function funShowFieldError(fieldId, message) {
+  const field = document.getElementById(fieldId);
+  const errorElement = document.getElementById(fieldId + 'Error');
+  
+  if (field) {
+    field.classList.add('border-red-500');
+    field.classList.remove('border-slate-300');
+  }
+  
+  if (errorElement) {
+    errorElement.textContent = message;
+    errorElement.classList.remove('hidden');
+  }
+}
+
+// Hide field error
+function funHideFieldError(fieldId) {
+  const field = document.getElementById(fieldId);
+  const errorElement = document.getElementById(fieldId + 'Error');
+  
+  if (field) {
+    field.classList.remove('border-red-500');
+    field.classList.add('border-slate-300');
+  }
+  
+  if (errorElement) {
+    errorElement.classList.add('hidden');
+  }
+}
+
+// Validate form
+function funValidateForm() {
+  let isValid = true;
+  
+  // Clear all previous errors
+  const errorFields = ['customerName', 'customerPhone', 'customerEmail', 'street', 'city', 'state', 'pincode'];
+  errorFields.forEach(field => funHideFieldError(field));
+  
+  // Get form data
+  const formData = funGetFormData('customerForm');
+  if (!formData) {
+    alert('Error reading form data');
+    return false;
+  }
+  
+  // Validate required fields
+  if (!formData.name) {
+    funShowFieldError('customerName', 'Customer name is required');
+    isValid = false;
+  }
+  
+  if (!formData.phone) {
+    funShowFieldError('customerPhone', 'Phone number is required');
+    isValid = false;
+  }
+  
+  if (!formData.email) {
+    funShowFieldError('customerEmail', 'Email address is required');
+    isValid = false;
+  } else if (!funValidateEmail(formData.email)) {
+    funShowFieldError('customerEmail', 'Please enter a valid email address');
+    isValid = false;
+  }
+  
+  if (!formData.street) {
+    funShowFieldError('street', 'Street address is required');
+    isValid = false;
+  }
+  
+  if (!formData.city) {
+    funShowFieldError('city', 'City is required');
+    isValid = false;
+  }
+  
+  if (!formData.state) {
+    funShowFieldError('state', 'State is required');
+    isValid = false;
+  }
+  
+  if (!formData.pincode) {
+    funShowFieldError('pincode', 'Pincode is required');
+    isValid = false;
+  } else if (!/^[0-9]{6}$/.test(formData.pincode)) {
+    funShowFieldError('pincode', 'Please enter a valid 6-digit pincode');
+    isValid = false;
+  }
+  
+  return isValid;
+}
+
+// Save customer
+function funSaveCustomer() {
+  if (!funValidateForm()) {
+    return;
+  }
+  
+  const formData = funGetFormData('customerForm');
+  if (!formData) {
+    alert('Error reading form data');
+    return;
+  }
+  
+  try {
+    // Get existing customers
+    const customers = funGetDataSafely('customers');
+    
+    // Create new customer object
+    const newCustomer = {
+      id: funGenerateId(),
+      customId: formData.customId || '',
+      name: formData.name,
+      phone: formData.phone,
+      email: formData.email,
+      address: {
+        street: formData.street,
+        city: formData.city,
+        state: formData.state,
+        pincode: formData.pincode
+      },
+      gstNumber: formData.gstNumber || '',
+      msmeNumber: formData.msmeNumber || '',
+      prefferedTransport: formData.prefferedTransport || '',
+      prefferedPaymentDhara: parseInt(formData.prefferedPaymentDhara) || 0,
+      isActive: document.getElementById('isActive').checked,
+      totalOrders: 0,
+      lastOrderDate: null,
+      createdAt: new Date().toISOString()
+    };
+    
+    // Add to customers array
+    customers.push(newCustomer);
+    
+    // Save back to localStorage
+    localStorage.setItem('customers', JSON.stringify(customers));
+    
+    // Show success message
+    alert('Customer created successfully!');
+    
+    // Navigate to entity management page
+    window.location.href = 'entity_management.html?tab=customers';
+    
+  } catch (error) {
+    console.error('Error saving customer:', error);
+    alert('Error saving customer. Please try again.');
+  }
+}
+
+// Initialize form
+document.addEventListener('DOMContentLoaded', () => {
+  // Set active navigation
+  if (window.TemplateUtils && window.TemplateUtils.setActiveNavLink) {
+    window.TemplateUtils.setActiveNavLink('entity_management');
+  }
+  
+  // Initialize all sections as expanded
+  const sections = ['basicInfo', 'address', 'businessDetails', 'advancedOptions'];
+  sections.forEach(section => {
+    const content = document.getElementById(section + 'Content');
+    const icon = document.getElementById(section + 'Icon');
+    if (content) content.style.display = 'block';
+    if (icon) icon.style.transform = 'rotate(0deg)';
+  });
+  
+  // Handle form submission
+  const form = document.getElementById('customerForm');
+  if (form) {
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      funSaveCustomer();
+    });
+  }
+  
+  // Real-time validation for email
+  const emailField = document.getElementById('customerEmail');
+  if (emailField) {
+    emailField.addEventListener('blur', () => {
+      const email = emailField.value.trim();
+      if (email && !funValidateEmail(email)) {
+        funShowFieldError('customerEmail', 'Please enter a valid email address');
+      } else if (email) {
+        funHideFieldError('customerEmail');
+      }
+    });
+  }
+  
+  // Real-time validation for pincode
+  const pincodeField = document.getElementById('pincode');
+  if (pincodeField) {
+    pincodeField.addEventListener('input', (e) => {
+      // Only allow numbers
+      e.target.value = e.target.value.replace(/[^0-9]/g, '');
+      
+      // Limit to 6 digits
+      if (e.target.value.length > 6) {
+        e.target.value = e.target.value.slice(0, 6);
+      }
+    });
+    
+    pincodeField.addEventListener('blur', () => {
+      const pincode = pincodeField.value.trim();
+      if (pincode && !/^[0-9]{6}$/.test(pincode)) {
+        funShowFieldError('pincode', 'Please enter a valid 6-digit pincode');
+      } else if (pincode) {
+        funHideFieldError('pincode');
+      }
+    });
+  }
+});
+</script></body></html>

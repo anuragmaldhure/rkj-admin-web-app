@@ -1,0 +1,1800 @@
+<html lang="en"><head>
+    <meta charset="UTF-8">
+    <title>Order Management Portal</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style type="text/tailwindcss">
+      @theme {
+        --color-primary: #4f46e5;
+        --color-primary-hover: #4338ca;
+        --color-primary-light: #eef2ff;
+        --color-secondary: #64748b;
+        --color-secondary-dark: #475569;
+        --color-accent: #f59e0b;
+        --color-background: #f8fafc;
+        --color-surface: #ffffff;
+        --color-neutral-border: #e2e8f0;
+        --color-neutral-on-background: #0f172a;
+        --color-neutral-on-surface: #1e293b;
+        --color-success: #10b981;
+        --color-success-light: #d1fae5;
+        --color-warning: #f59e0b;
+        --color-warning-light: #fef3c7;
+        --color-error: #ef4444;
+        --color-error-light: #fee2e2;
+        --color-info: #3b82f6;
+        --color-info-light: #dbeafe;
+
+        --header-height: 4rem;
+        --sidebar-width: 16rem;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      ::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+      }
+      ::-webkit-scrollbar-track {
+        background: #f1f1f1;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #cbd5e1;
+        border-radius: 4px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: #94a3b8;
+      }
+
+      .app-header {
+        height: var(--header-height);
+      }
+      .app-sidebar {
+        top: var(--header-height);
+        width: var(--sidebar-width);
+        height: calc(100vh - var(--header-height));
+        overflow-y: auto;
+        overflow-x: hidden;
+      }
+      .app-main {
+        margin-top: var(--header-height);
+        min-height: calc(100vh - var(--header-height));
+      }
+      @media (min-width: 768px) {
+        .app-main {
+          margin-left: var(--sidebar-width);
+        }
+      }
+
+      body.sidebar-open {
+        overflow: hidden;
+      }
+
+      @media (max-width: 767px) {
+        .app-sidebar {
+          left: calc(-1 * var(--sidebar-width));
+          transition: left 0.3s ease-in-out;
+        }
+        .app-sidebar.open {
+          left: 0;
+        }
+      }
+
+      .nav-link.active {
+        border-left: 3px solid var(--color-primary);
+        padding-left: calc(1rem - 3px);
+      }
+
+      .popover {
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(-8px);
+        transition: opacity 0.2s ease-in-out, transform 0.2s ease-in-out,
+          visibility 0.2s ease-in-out;
+      }
+      .popover.visible {
+        opacity: 1;
+        visibility: visible;
+        transform: translateY(0);
+      }
+
+      .sidebar-backdrop {
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 0.3s ease-in-out, visibility 0.3s ease-in-out;
+      }
+      .sidebar-backdrop.active {
+        opacity: 1;
+        visibility: visible;
+      }
+    </style>
+  <title>Entity Management</title></head>
+  <body class="bg-slate-50 text-slate-900 overflow-x-hidden">
+    <header class="app-header fixed top-0 left-0 right-0 bg-white border-b border-slate-200 z-40">
+      <div class="h-full max-w-[1920px] mx-auto px-4 md:px-6 flex justify-between items-center">
+        <div class="flex items-center gap-3">
+          <button id="mobileMenuToggle" class="flex items-center justify-center w-10 h-10 rounded-md text-slate-500 hover:bg-slate-100 hover:text-slate-900 transition-all duration-200 cursor-pointer border-0 bg-transparent md:hidden focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600 focus-visible:outline-offset-2" aria-label="Toggle navigation menu" aria-expanded="false">
+            <i data-lucide="menu" class="w-6 h-6"></i>
+          </button>
+
+          <div class="flex items-center gap-3">
+            <div class="w-8 h-8 bg-indigo-600 rounded-lg flex items-center justify-center">
+              <svg viewBox="0 0 400 400" width="20" height="20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="56" y="56" width="288" height="288" rx="32" fill="none" stroke="#ffffff" stroke-width="20"></rect>
+                <rect x="106" y="114" width="188" height="32" rx="8" fill="#ffffff"></rect>
+                <rect x="106" y="176" width="160" height="32" rx="8" fill="#ffffff"></rect>
+                <rect x="106" y="238" width="100" height="32" rx="8" fill="#ffffff"></rect>
+                <circle cx="313" cy="130" r="8" fill="#f59e0b"></circle>
+              </svg>
+            </div>
+            <h1 class="text-lg md:text-xl font-bold text-slate-900">
+              Order Management
+            </h1>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 md:gap-3">
+          <button id="userProfileButton" class="flex items-center gap-3 px-3 py-2 rounded-lg border border-transparent hover:bg-slate-50 hover:border-slate-200 transition-all duration-200 cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600 focus-visible:outline-offset-2" aria-label="User profile menu" aria-expanded="false" aria-haspopup="true">
+            <div id="userAvatar" class="w-8 h-8 bg-indigo-600 text-white rounded-full flex items-center justify-center text-sm font-semibold shrink-0"></div>
+            <div class="hidden sm:flex flex-col items-start">
+              <div id="userName" class="text-sm font-medium text-slate-900"></div>
+            </div>
+            <i data-lucide="chevron-down" class="w-4 h-4 text-slate-500 hidden sm:block"></i>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div id="userProfilePopover" class="popover absolute top-[4.5rem] right-4 md:right-6 w-72 bg-white border border-slate-200 rounded-lg shadow-xl z-50" role="dialog" aria-labelledby="popoverUserName" data-portal="body">
+      <div class="p-4">
+        <div class="flex items-center gap-3 pb-3 mb-3 border-b border-slate-100">
+          <div id="popoverUserAvatar" class="w-8 h-8 bg-indigo-600 text-white rounded-full flex items-center justify-center text-sm font-semibold shrink-0"></div>
+          <div class="flex-1 min-w-0">
+            <div id="popoverUserName" class="font-semibold text-slate-900 truncate"></div>
+            <div id="popoverUserEmail" class="text-xs text-slate-500 truncate"></div>
+          </div>
+        </div>
+
+        <div class="space-y-1">
+          <button id="signOutButton" class="w-full flex items-center gap-3 px-3 py-2 text-sm font-medium text-red-500 hover:bg-red-50 rounded-md transition-all duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600 focus-visible:outline-offset-2">
+            <i data-lucide="log-out" class="w-4 h-4"></i>
+            Sign Out
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div id="sidebarBackdrop" class="sidebar-backdrop fixed inset-0 bg-black/50 z-20 md:hidden" style="top: var(--header-height)"></div>
+
+    <aside id="sidebar" class="app-sidebar fixed left-0 bg-white border-r border-slate-200 overflow-y-auto z-30 transition-transform duration-300 ease-in-out">
+      <nav class="p-4" role="navigation" aria-label="Main navigation">
+        <div class="py-6 border-b border-slate-100 first:pt-0 last:border-b-0">
+          <div class="px-4 pb-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
+            Main
+          </div>
+          <div class="space-y-1">
+            <a href="dashboard.html" class="nav-link flex items-center gap-3 px-4 py-3 text-sm font-medium text-slate-700 hover:bg-slate-100 hover:text-indigo-600 rounded-lg transition-all duration-200 no-underline active bg-indigo-50 text-indigo-600" data-page="dashboard">
+              <i data-lucide="home" class="w-5 h-5"></i>
+              <span>Dashboard</span>
+            </a>
+            <a href="orders_list.html" class="nav-link flex items-center gap-3 px-4 py-3 text-sm font-medium text-slate-700 hover:bg-slate-100 hover:text-indigo-600 rounded-lg transition-all duration-200 no-underline" data-page="orders_list">
+              <i data-lucide="package" class="w-5 h-5"></i>
+              <span>Orders</span>
+            </a>
+            <a href="pending_orders.html" class="nav-link flex items-center gap-3 px-4 py-3 text-sm font-medium text-slate-700 hover:bg-slate-100 hover:text-indigo-600 rounded-lg transition-all duration-200 no-underline" data-page="pending_orders">
+              <i data-lucide="clock" class="w-5 h-5"></i>
+              <span>Pending Orders</span>
+            </a>
+            <a href="entity_management.html" class="nav-link flex items-center gap-3 px-4 py-3 text-sm font-medium text-slate-700 hover:bg-slate-100 hover:text-indigo-600 rounded-lg transition-all duration-200 no-underline" data-page="entity_management">
+              <i data-lucide="users" class="w-5 h-5"></i>
+              <span>Entity Management</span>
+            </a>
+            <a href="item_master_list.html" class="nav-link flex items-center gap-3 px-4 py-3 text-sm font-medium text-slate-700 hover:bg-slate-100 hover:text-indigo-600 rounded-lg transition-all duration-200 no-underline" data-page="item_master_list">
+              <i data-lucide="box" class="w-5 h-5"></i>
+              <span>Item Master</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="py-6 border-b border-slate-100 last:border-b-0">
+          <div class="px-4 pb-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
+            Quick Actions
+          </div>
+          <div class="space-y-1">
+            <a href="create_order.html" class="nav-link flex items-center gap-3 px-4 py-3 text-sm font-medium text-slate-700 hover:bg-slate-100 hover:text-indigo-600 rounded-lg transition-all duration-200 no-underline" data-page="create_order">
+              <i data-lucide="plus-circle" class="w-5 h-5"></i>
+              <span>Create Order</span>
+            </a>
+          </div>
+        </div>
+      </nav>
+    </aside>
+
+    <main class="app-main p-6" id="pageContent" role="main"><nav class="flex items-center space-x-2 text-sm text-gray-600 mb-6" aria-label="Breadcrumb">
+  <a href="dashboard.html" class="hover:text-gray-900">Home</a>
+  <i data-lucide="chevron-right" class="w-4 h-4"></i>
+  <span class="text-gray-900 font-medium">Entity Management</span>
+</nav>
+
+<!-- Page Title -->
+<h1 class="text-2xl font-bold text-gray-900 mb-6">Entity Management</h1>
+
+<!-- Statistics Cards -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+  <div class="bg-white rounded-lg shadow-sm border border-slate-200 p-6">
+    <div class="flex items-center justify-between">
+      <div>
+        <p class="text-sm font-medium text-slate-600">Active Agents</p>
+        <p id="activeAgentsCount" class="text-2xl font-bold text-slate-900">0</p>
+      </div>
+      <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
+        <i data-lucide="user-check" class="w-6 h-6 text-blue-600"></i>
+      </div>
+    </div>
+  </div>
+
+  <div class="bg-white rounded-lg shadow-sm border border-slate-200 p-6">
+    <div class="flex items-center justify-between">
+      <div>
+        <p class="text-sm font-medium text-slate-600">Active Suppliers</p>
+        <p id="activeSuppliersCount" class="text-2xl font-bold text-slate-900">0</p>
+      </div>
+      <div class="w-12 h-12 bg-emerald-100 rounded-lg flex items-center justify-center">
+        <i data-lucide="truck" class="w-6 h-6 text-emerald-600"></i>
+      </div>
+    </div>
+  </div>
+
+  <div class="bg-white rounded-lg shadow-sm border border-slate-200 p-6">
+    <div class="flex items-center justify-between">
+      <div>
+        <p class="text-sm font-medium text-slate-600">Active Customers</p>
+        <p id="activeCustomersCount" class="text-2xl font-bold text-slate-900">0</p>
+      </div>
+      <div class="w-12 h-12 bg-amber-100 rounded-lg flex items-center justify-center">
+        <i data-lucide="building-2" class="w-6 h-6 text-amber-600"></i>
+      </div>
+    </div>
+  </div>
+
+  <div class="bg-white rounded-lg shadow-sm border border-slate-200 p-6">
+    <div class="flex items-center justify-between">
+      <div>
+        <p class="text-sm font-medium text-slate-600">Active Transport Providers</p>
+        <p id="activeTransportCount" class="text-2xl font-bold text-slate-900">0</p>
+      </div>
+      <div class="w-12 h-12 bg-indigo-100 rounded-lg flex items-center justify-center">
+        <i data-lucide="package" class="w-6 h-6 text-indigo-600"></i>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Tabbed Interface -->
+<div class="bg-white rounded-lg shadow-sm border border-slate-200">
+  <!-- Tab Headers -->
+  <div class="border-b border-slate-200">
+    <nav class="flex space-x-8 px-6" aria-label="Tabs">
+      <button id="agentsTab" class="tab-button whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm active border-indigo-600 text-indigo-600" onclick="funSwitchTab('agents')">
+        Agents
+      </button>
+      <button id="suppliersTab" class="tab-button whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300" onclick="funSwitchTab('suppliers')">
+        Suppliers
+      </button>
+      <button id="customersTab" class="tab-button whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300" onclick="funSwitchTab('customers')">
+        Customers
+      </button>
+      <button id="transportTab" class="tab-button whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300" onclick="funSwitchTab('transport')">
+        Transport Providers
+      </button>
+    </nav>
+  </div>
+
+  <!-- Tab Content -->
+  <div class="p-6">
+    <!-- Search and Filter Controls -->
+    <div class="mb-6 flex flex-col sm:flex-row gap-4 justify-between items-start sm:items-center">
+      <div class="flex flex-col sm:flex-row gap-4 flex-1">
+        <div class="relative flex-1 max-w-md">
+          <i data-lucide="search" class="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-slate-400"></i>
+          <input type="text" id="searchInput" placeholder="Search by name, email, or phone..." class="w-full pl-10 pr-4 py-2 border border-slate-200 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:border-transparent" oninput="funApplyFilters()">
+        </div>
+        <div class="flex gap-2">
+          <button id="filterToggle" onclick="funToggleFilters()" class="inline-flex items-center px-3 py-2 border border-slate-200 rounded-md text-sm font-medium text-slate-700 bg-white hover:bg-slate-50 transition-colors">
+            <i data-lucide="filter" class="w-4 h-4 mr-2"></i>
+            Filters
+          </button>
+          <button id="clearFiltersBtn" onclick="funClearFilters()" class="hidden inline-flex items-center px-3 py-2 border border-slate-200 rounded-md text-sm font-medium text-slate-700 bg-white hover:bg-slate-50 transition-colors">
+            <i data-lucide="x" class="w-4 h-4 mr-2"></i>
+            Clear
+          </button>
+        </div>
+      </div>
+      <div class="flex gap-2">
+        <button id="addEntityBtn" onclick="funAddEntity()" class="inline-flex items-center px-4 py-2 bg-indigo-600 text-white rounded-md text-sm font-medium hover:bg-indigo-700 transition-colors">
+          <i data-lucide="plus" class="w-4 h-4 mr-2"></i>
+          <span id="addEntityText">Add New Agent</span>
+        </button>
+        <button onclick="funDownloadReport()" class="inline-flex items-center px-4 py-2 border border-slate-200 rounded-md text-sm font-medium text-slate-700 bg-white hover:bg-slate-50 transition-colors">
+          <i data-lucide="download" class="w-4 h-4 mr-2"></i>
+          Download Report
+        </button>
+      </div>
+    </div>
+
+    <!-- Filter Panel -->
+    <div id="filterPanel" class="hidden mb-6 p-4 bg-slate-50 rounded-lg">
+      <!-- Agents Filters -->
+      <div id="agentsFilters" class="filter-group space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-2">Waitlist Status</label>
+            <select id="waitlistStatusFilter" class="w-full border border-slate-200 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-600" onchange="funApplyFilters()">
+              <option value="">All</option>
+              <option value="approved">Approved</option>
+              <option value="waitlisted">Waitlisted</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-2">Status</label>
+            <select id="statusFilter" class="w-full border border-slate-200 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-600" onchange="funApplyFilters()">
+              <option value="">All</option>
+              <option value="active">Active</option>
+              <option value="inactive">Inactive</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-2">Blacklisted</label>
+            <select id="blacklistFilter" class="w-full border border-slate-200 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-600" onchange="funApplyFilters()">
+              <option value="">All</option>
+              <option value="false">No</option>
+              <option value="true">Yes</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Suppliers Filters -->
+      <div id="suppliersFilters" class="filter-group hidden space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-2">City</label>
+            <select id="supplierCityFilter" class="w-full border border-slate-200 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-600" onchange="funApplyFilters()">
+              <option value="">All Cities</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-2">State</label>
+            <select id="supplierStateFilter" class="w-full border border-slate-200 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-600" onchange="funApplyFilters()">
+              <option value="">All States</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-2">Business Type</label>
+            <select id="businessTypeFilter" class="w-full border border-slate-200 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-600" onchange="funApplyFilters()">
+              <option value="">All Types</option>
+              <option value="Trading">Trading</option>
+              <option value="Manufacturing">Manufacturing</option>
+              <option value="Services">Services</option>
+              <option value="Not registered under udhyam msme">Not registered under udhyam msme</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Customers Filters -->
+      <div id="customersFilters" class="filter-group hidden space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-2">City</label>
+            <select id="customerCityFilter" class="w-full border border-slate-200 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-600" onchange="funApplyFilters()">
+              <option value="">All Cities</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-2">State</label>
+            <select id="customerStateFilter" class="w-full border border-slate-200 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-600" onchange="funApplyFilters()">
+              <option value="">All States</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-2">Preferred Transport</label>
+            <select id="preferredTransportFilter" class="w-full border border-slate-200 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-600" onchange="funApplyFilters()">
+              <option value="">All Transports</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Transport Providers Filters -->
+      <div id="transportFilters" class="filter-group hidden space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-2">City</label>
+            <select id="transportCityFilter" class="w-full border border-slate-200 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-600" onchange="funApplyFilters()">
+              <option value="">All Cities</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-2">State</label>
+            <select id="transportStateFilter" class="w-full border border-slate-200 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-600" onchange="funApplyFilters()">
+              <option value="">All States</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Entity List Table -->
+    <div class="overflow-x-auto">
+      <table class="w-full">
+        <thead>
+          <tr class="border-b border-slate-200">
+            <th class="text-left py-3 px-4 font-medium text-slate-900">Name</th>
+            <th class="text-left py-3 px-4 font-medium text-slate-900">Address</th>
+            <th class="text-left py-3 px-4 font-medium text-slate-900">Email</th>
+            <th class="text-left py-3 px-4 font-medium text-slate-900">Phone</th>
+            <th id="statusColumn" class="text-left py-3 px-4 font-medium text-slate-900">Status</th>
+            <th class="text-left py-3 px-4 font-medium text-slate-900">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="entityTableBody">
+          <!-- Dynamic content will be inserted here -->
+        </tbody>
+      </table>
+      
+      <!-- Empty State -->
+      <div id="emptyState" class="hidden text-center py-12">
+        <i data-lucide="users" class="w-12 h-12 text-slate-400 mx-auto mb-4"></i>
+        <h3 class="text-lg font-medium text-slate-900 mb-2">No entities found</h3>
+        <p class="text-slate-500 mb-4">Try adjusting your search or filter criteria.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div id="deleteModal" data-portal="body" class="fixed inset-0 z-50 hidden">
+  <div class="flex items-center justify-center min-h-screen p-4 bg-black/50">
+    <div class="bg-white rounded-xl shadow-xl w-[min(92vw,28rem)] max-h-[90vh] overflow-y-auto">
+      <div class="p-6">
+        <div class="flex items-center gap-3 mb-4">
+          <div class="w-10 h-10 bg-red-100 rounded-full flex items-center justify-center">
+            <i data-lucide="trash-2" class="w-5 h-5 text-red-600"></i>
+          </div>
+          <h3 class="text-lg font-semibold text-slate-900">Delete Entity</h3>
+        </div>
+        
+        <div class="mb-6">
+          <p class="text-slate-600 mb-4">
+            Are you sure you want to delete <span id="deleteEntityName" class="font-medium text-slate-900"></span>?
+          </p>
+          <div id="dependencyWarning" class="hidden p-3 bg-amber-50 border border-amber-200 rounded-md">
+            <div class="flex items-start gap-2">
+              <i data-lucide="alert-triangle" class="w-5 h-5 text-amber-600 mt-0.5"></i>
+              <div>
+                <p class="text-sm font-medium text-amber-800">Dependency Warning</p>
+                <p class="text-sm text-amber-700 mt-1">
+                  This entity is referenced in <span id="dependencyCount" class="font-medium"></span> order(s). 
+                  Deletion will not affect existing orders but the entity will no longer be available for new orders.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="flex justify-end gap-3">
+          <button onclick="funCloseDeleteModal()" class="px-4 py-2 border border-slate-200 rounded-md text-sm font-medium text-slate-700 hover:bg-slate-50 transition-colors">
+            Cancel
+          </button>
+          <button id="confirmDeleteBtn" onclick="funConfirmDelete()" class="px-4 py-2 bg-red-600 text-white rounded-md text-sm font-medium hover:bg-red-700 transition-colors">
+            Delete
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Agent Approval Modal -->
+<div id="approvalModal" data-portal="body" class="fixed inset-0 z-50 hidden">
+  <div class="flex items-center justify-center min-h-screen p-4 bg-black/50">
+    <div class="bg-white rounded-xl shadow-xl w-[min(92vw,32rem)] max-h-[90vh] overflow-y-auto">
+      <div class="p-6">
+        <div class="flex items-center gap-3 mb-4">
+          <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
+            <i data-lucide="user-check" class="w-5 h-5 text-blue-600"></i>
+          </div>
+          <h3 class="text-lg font-semibold text-slate-900">Agent Approval</h3>
+        </div>
+        
+        <div class="space-y-4 mb-6">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm font-medium text-slate-700 mb-1">Full Name</label>
+              <p id="approvalAgentName" class="text-sm text-slate-900"></p>
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-slate-700 mb-1">Email</label>
+              <p id="approvalAgentEmail" class="text-sm text-slate-900"></p>
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-slate-700 mb-1">Phone</label>
+              <p id="approvalAgentPhone" class="text-sm text-slate-900"></p>
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-slate-700 mb-1">Location</label>
+              <p id="approvalAgentLocation" class="text-sm text-slate-900"></p>
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-slate-700 mb-1">Waitlist Status</label>
+              <span id="approvalWaitlistStatus" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium"></span>
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-slate-700 mb-1">Created At</label>
+              <p id="approvalCreatedAt" class="text-sm text-slate-900"></p>
+            </div>
+          </div>
+        </div>
+        
+        <div class="flex justify-end gap-3">
+          <button onclick="funCloseApprovalModal()" class="px-4 py-2 border border-slate-200 rounded-md text-sm font-medium text-slate-700 hover:bg-slate-50 transition-colors">
+            Cancel
+          </button>
+          <button id="blacklistBtn" onclick="funBlacklistAgent()" class="px-4 py-2 bg-red-600 text-white rounded-md text-sm font-medium hover:bg-red-700 transition-colors">
+            Blacklist/Block
+          </button>
+          <button id="approveBtn" onclick="funApproveAgent()" class="px-4 py-2 bg-emerald-600 text-white rounded-md text-sm font-medium hover:bg-emerald-700 transition-colors">
+            Approve
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</main>
+
+    <script src="app.js"></script>
+    <script src="app_data.js"></script>
+    <script id="container-script">
+      (function () {
+        const TemplateUtils = (window.TemplateUtils =
+          window.TemplateUtils || {});
+
+        TemplateUtils.UserUtils =
+          TemplateUtils.UserUtils ||
+          (function createUserUtils() {
+            return {
+              getCurrentUser() {
+                try {
+                  let currentUserId = localStorage.getItem("currentUserId");
+                  if (!currentUserId) {
+                    localStorage.setItem("currentUserId", "user_admin_001");
+                    currentUserId = "user_admin_001";
+                  }
+
+                  const users = JSON.parse(localStorage.getItem("users") || "[]");
+                  return users.find(user => user.id === currentUserId) || null;
+                } catch (error) {
+                  console.error("Error retrieving user data:", error);
+                  return null;
+                }
+              },
+              signOut() {
+                try {
+                  localStorage.removeItem("currentUserId");
+                  window.location.reload();
+                } catch (error) {
+                  console.error("Error signing out:", error);
+                }
+              },
+              getUserDisplayName(user) {
+                if (!user) return "Guest";
+                return user.firstName && user.lastName
+                  ? `${user.firstName} ${user.lastName}`
+                  : user.firstName || user.lastName || "User";
+              },
+              getUserInitials(user) {
+                if (!user) return "?";
+                const first = user.firstName?.charAt(0) || "";
+                const last = user.lastName?.charAt(0) || "";
+                return (first + last).toUpperCase() || "U";
+              },
+            };
+          })();
+
+        if (TemplateUtils.__bootstrapped) {
+          if (typeof window.lucide?.createIcons === "function") {
+            window.lucide.createIcons();
+          }
+          return;
+        }
+
+        TemplateUtils.__bootstrapped = true;
+
+        const state = {
+          popoverVisible: false,
+          sidebarOpen: false,
+          resizeTimer: null,
+          observerFrame: null,
+          refs: {},
+        };
+
+        function ready(fn) {
+          if (document.readyState === "loading") {
+            document.addEventListener("DOMContentLoaded", fn, { once: true });
+          } else if (typeof queueMicrotask === "function") {
+            queueMicrotask(fn);
+          } else {
+            Promise.resolve().then(fn);
+          }
+        }
+
+        function safeLucide(callback) {
+          if (typeof window.lucide?.createIcons === "function") {
+            callback();
+          }
+        }
+
+        function cacheRefs() {
+          state.refs = {
+            userProfileButton: document.getElementById("userProfileButton"),
+            userProfilePopover: document.getElementById("userProfilePopover"),
+            userAvatar: document.getElementById("userAvatar"),
+            userName: document.getElementById("userName"),
+            popoverUserAvatar: document.getElementById("popoverUserAvatar"),
+            popoverUserName: document.getElementById("popoverUserName"),
+            popoverUserEmail: document.getElementById("popoverUserEmail"),
+            signOutButton: document.getElementById("signOutButton"),
+            mobileMenuToggle: document.getElementById("mobileMenuToggle"),
+            sidebar: document.getElementById("sidebar"),
+            sidebarBackdrop: document.getElementById("sidebarBackdrop"),
+            navLinks: document.querySelectorAll(".nav-link"),
+            pageContent: document.getElementById("pageContent"),
+          };
+        }
+
+        function initializeUserProfile() {
+          const { userAvatar, userName } = state.refs;
+          if (!userAvatar || !userName) return;
+
+          const currentUser = TemplateUtils.UserUtils.getCurrentUser();
+          if (currentUser) {
+            userAvatar.textContent =
+              TemplateUtils.UserUtils.getUserInitials(currentUser);
+            userName.textContent =
+              TemplateUtils.UserUtils.getUserDisplayName(currentUser);
+          } else {
+            userAvatar.textContent = "?";
+            userName.textContent = "Guest";
+          }
+        }
+
+        function populatePopover() {
+          const currentUser = TemplateUtils.UserUtils.getCurrentUser();
+          const { popoverUserAvatar, popoverUserName, popoverUserEmail } =
+            state.refs;
+          if (!popoverUserAvatar || !popoverUserName || !popoverUserEmail)
+            return;
+
+          if (currentUser) {
+            popoverUserAvatar.textContent =
+              TemplateUtils.UserUtils.getUserInitials(currentUser);
+            popoverUserName.textContent =
+              TemplateUtils.UserUtils.getUserDisplayName(currentUser);
+            popoverUserEmail.textContent = currentUser.email || "No email";
+          } else {
+            popoverUserAvatar.textContent = "?";
+            popoverUserName.textContent = "Guest";
+            popoverUserEmail.textContent = "Not logged in";
+          }
+        }
+
+        function toggleUserPopover(forceClose = false) {
+          const { userProfilePopover, userProfileButton } = state.refs;
+          if (!userProfilePopover || !userProfileButton) return;
+
+          const shouldOpen = forceClose ? false : !state.popoverVisible;
+          if (shouldOpen) {
+            populatePopover();
+            userProfilePopover.classList.add("visible");
+            userProfileButton.setAttribute("aria-expanded", "true");
+            state.popoverVisible = true;
+            const firstButton = userProfilePopover.querySelector("button");
+            if (firstButton) {
+              setTimeout(() => firstButton.focus(), 50);
+            }
+          } else {
+            userProfilePopover.classList.remove("visible");
+            userProfileButton.setAttribute("aria-expanded", "false");
+            state.popoverVisible = false;
+          }
+        }
+
+        function hideUserPopover() {
+          if (state.popoverVisible) {
+            toggleUserPopover(true);
+          }
+        }
+
+        function toggleMobileSidebar(forceClose = false) {
+          const { sidebar, sidebarBackdrop, mobileMenuToggle } = state.refs;
+          if (!sidebar || !sidebarBackdrop || !mobileMenuToggle) return;
+
+          const shouldOpen = forceClose ? false : !state.sidebarOpen;
+          state.sidebarOpen = shouldOpen;
+
+          sidebar.classList.toggle("open", shouldOpen);
+          sidebarBackdrop.classList.toggle("active", shouldOpen);
+          document.body.classList.toggle("sidebar-open", shouldOpen);
+          mobileMenuToggle.setAttribute(
+            "aria-expanded",
+            shouldOpen ? "true" : "false"
+          );
+        }
+
+        function closeMobileSidebar() {
+          if (state.sidebarOpen) {
+            toggleMobileSidebar(true);
+          }
+        }
+
+        function setActiveNavLink(pageId) {
+          if (!pageId) return;
+          const { navLinks } = state.refs;
+          navLinks?.forEach((link) => {
+            if (link.dataset.page === pageId) {
+              link.classList.add("active", "bg-indigo-50", "text-indigo-600");
+            } else {
+              link.classList.remove("active", "bg-indigo-50", "text-indigo-600");
+            }
+          });
+        }
+
+        TemplateUtils.setActiveNavLink = setActiveNavLink;
+        TemplateUtils.closeMobileSidebar = closeMobileSidebar;
+
+        function handleDocumentClick(event) {
+          const { userProfilePopover, userProfileButton } = state.refs;
+          if (
+            state.popoverVisible &&
+            userProfilePopover &&
+            userProfileButton &&
+            !userProfilePopover.contains(event.target) &&
+            !userProfileButton.contains(event.target)
+          ) {
+            hideUserPopover();
+          }
+        }
+
+        function handleKeydown(event) {
+          if (event.key !== "Escape") return;
+          if (state.popoverVisible) {
+            hideUserPopover();
+            state.refs.userProfileButton?.focus();
+          }
+          if (state.sidebarOpen) {
+            closeMobileSidebar();
+            state.refs.mobileMenuToggle?.focus();
+          }
+        }
+
+        function handleResize() {
+          clearTimeout(state.resizeTimer);
+          state.resizeTimer = setTimeout(() => {
+            if (window.innerWidth >= 768) {
+              closeMobileSidebar();
+            }
+          }, 200);
+        }
+
+        function bindEvents() {
+          const {
+            userProfileButton,
+            mobileMenuToggle,
+            sidebarBackdrop,
+            signOutButton,
+            navLinks,
+          } = state.refs;
+
+          userProfileButton?.addEventListener("click", (event) => {
+            event.stopPropagation();
+            toggleUserPopover();
+          });
+
+          mobileMenuToggle?.addEventListener("click", (event) => {
+            event.stopPropagation();
+            toggleMobileSidebar();
+          });
+
+          sidebarBackdrop?.addEventListener("click", () =>
+            closeMobileSidebar()
+          );
+
+          signOutButton?.addEventListener("click", () => {
+            if (confirm("Are you sure you want to sign out?")) {
+              TemplateUtils.UserUtils.signOut();
+            }
+          });
+
+          navLinks?.forEach((link) => {
+            link.addEventListener("click", () => closeMobileSidebar());
+          });
+
+          document.addEventListener("click", handleDocumentClick);
+          document.addEventListener("keydown", handleKeydown);
+          window.addEventListener("resize", handleResize);
+        }
+
+        function initializePortalTargets() {
+          document.querySelectorAll('[data-portal="body"]').forEach((node) => {
+            if (node.parentElement !== document.body) {
+              document.body.appendChild(node);
+            }
+          });
+        }
+
+        function observePageContent() {
+          const { pageContent } = state.refs;
+          if (!pageContent || typeof MutationObserver !== "function") return;
+
+          const observer = new MutationObserver(() => {
+            if (state.observerFrame) return;
+            state.observerFrame = requestAnimationFrame(() => {
+              state.observerFrame = null;
+              safeLucide(() => window.lucide.createIcons());
+            });
+          });
+
+          observer.observe(pageContent, { childList: true, subtree: true });
+          state.observer = observer;
+        }
+
+        function bootstrap() {
+          cacheRefs();
+          initializePortalTargets();
+          initializeUserProfile();
+          bindEvents();
+          safeLucide(() => window.lucide.createIcons());
+          observePageContent();
+        }
+
+        ready(bootstrap);
+      })();
+    </script>
+  
+
+<script>
+// Utility: portal a modal by id (idempotent)
+function funPortalModalToBody(id){
+  const el = document.getElementById(id);
+  if (el && el.parentElement !== document.body) document.body.appendChild(el);
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  // Auto-portal any modal declaring data-portal="body"
+  document.querySelectorAll('[data-portal="body"]').forEach(el => {
+    if (el.parentElement !== document.body) document.body.appendChild(el);
+  });
+});
+
+// Global state
+let currentTab = 'agents';
+let currentEntity = null;
+let deleteEntityData = null;
+let approvalAgentData = null;
+let allEntities = {
+  agents: [],
+  suppliers: [],
+  customers: [],
+  transport: []
+};
+let filteredEntities = [];
+
+// Safe data retrieval from localStorage
+function funGetDataSafely(key) {
+  try {
+    const data = localStorage.getItem(key);
+    return data ? JSON.parse(data) : [];
+  } catch (error) {
+    console.error(`Error parsing ${key}:`, error);
+    return [];
+  }
+}
+
+// Safe form data extraction
+function funGetFormData(formId) {
+  const form = document.getElementById(formId);
+  if (!form) return null;
+  
+  const formData = new FormData(form);
+  const data = {};
+  for (const [key, value] of formData.entries()) {
+    data[key] = value?.toString().trim() || '';
+  }
+  return data;
+}
+
+// Update element safely
+function funUpdateElement(id, content) {
+  const element = document.getElementById(id);
+  if (element) {
+    element.textContent = content || '';
+  }
+}
+
+// Show error message
+function funShowError(message) {
+  console.error(message);
+  alert(message || 'An error occurred. Please try again.');
+}
+
+// Initialize data
+function funInitializeData() {
+  try {
+    // Load all entities
+    const users = funGetDataSafely('users') || [];
+    allEntities.agents = users.filter(user => user.role === 'agent');
+    allEntities.suppliers = funGetDataSafely('suppliers') || [];
+    allEntities.customers = funGetDataSafely('customers') || [];
+    allEntities.transport = funGetDataSafely('transportProviders') || [];
+
+    // Update statistics
+    funUpdateStatistics();
+    
+    // Initialize filters
+    funInitializeFilters();
+    
+    // Load initial tab
+    funSwitchTab('agents');
+    
+    // Set active nav link
+    if (typeof TemplateUtils?.setActiveNavLink === 'function') {
+      TemplateUtils.setActiveNavLink('entity_management');
+    }
+  } catch (error) {
+    console.error('Error initializing data:', error);
+    funShowError('Failed to load entity data');
+  }
+}
+
+// Update statistics cards
+function funUpdateStatistics() {
+  try {
+    // Active Agents: users where role='agent' AND waitlistStatus='approved' AND status='active'
+    const activeAgents = allEntities.agents.filter(agent => 
+      agent.waitlistStatus === 'approved' && agent.status === 'active'
+    ).length;
+    
+    // Active Suppliers: suppliers where isActive=true
+    const activeSuppliers = allEntities.suppliers.filter(supplier => 
+      supplier.isActive === true
+    ).length;
+    
+    // Active Customers: customers where isActive=true
+    const activeCustomers = allEntities.customers.filter(customer => 
+      customer.isActive === true
+    ).length;
+    
+    // Active Transport Providers: transportProviders where isActive=true
+    const activeTransport = allEntities.transport.filter(transport => 
+      transport.isActive === true
+    ).length;
+
+    funUpdateElement('activeAgentsCount', activeAgents);
+    funUpdateElement('activeSuppliersCount', activeSuppliers);
+    funUpdateElement('activeCustomersCount', activeCustomers);
+    funUpdateElement('activeTransportCount', activeTransport);
+  } catch (error) {
+    console.error('Error updating statistics:', error);
+  }
+}
+
+// Initialize filter dropdowns
+function funInitializeFilters() {
+  try {
+    // Populate supplier city filter
+    const supplierCities = [...new Set(allEntities.suppliers.map(s => s.address?.city).filter(Boolean))];
+    funPopulateSelect('supplierCityFilter', supplierCities);
+    
+    // Populate supplier state filter
+    const supplierStates = [...new Set(allEntities.suppliers.map(s => s.address?.state).filter(Boolean))];
+    funPopulateSelect('supplierStateFilter', supplierStates);
+    
+    // Populate customer city filter
+    const customerCities = [...new Set(allEntities.customers.map(c => c.address?.city).filter(Boolean))];
+    funPopulateSelect('customerCityFilter', customerCities);
+    
+    // Populate customer state filter
+    const customerStates = [...new Set(allEntities.customers.map(c => c.address?.state).filter(Boolean))];
+    funPopulateSelect('customerStateFilter', customerStates);
+    
+    // Populate preferred transport filter
+    const transports = [...new Set(allEntities.customers.map(c => c.prefferedTransport).filter(Boolean))];
+    funPopulateSelect('preferredTransportFilter', transports);
+    
+    // Populate transport city filter
+    const transportCities = [...new Set(allEntities.transport.map(t => t.address?.city).filter(Boolean))];
+    funPopulateSelect('transportCityFilter', transportCities);
+    
+    // Populate transport state filter
+    const transportStates = [...new Set(allEntities.transport.map(t => t.address?.state).filter(Boolean))];
+    funPopulateSelect('transportStateFilter', transportStates);
+  } catch (error) {
+    console.error('Error initializing filters:', error);
+  }
+}
+
+// Populate select dropdown
+function funPopulateSelect(selectId, options) {
+  const select = document.getElementById(selectId);
+  if (!select) return;
+  
+  // Keep the first option (All)
+  const firstOption = select.querySelector('option');
+  select.innerHTML = '';
+  if (firstOption) {
+    select.appendChild(firstOption);
+  }
+  
+  options.sort().forEach(option => {
+    const optionElement = document.createElement('option');
+    optionElement.value = option;
+    optionElement.textContent = option;
+    select.appendChild(optionElement);
+  });
+}
+
+// Switch tabs
+function funSwitchTab(tabType) {
+  try {
+    currentTab = tabType;
+    
+    // Update tab buttons
+    document.querySelectorAll('.tab-button').forEach(btn => {
+      btn.classList.remove('active', 'border-indigo-600', 'text-indigo-600');
+      btn.classList.add('border-transparent', 'text-slate-500');
+    });
+    
+    const activeTab = document.getElementById(tabType + 'Tab');
+    if (activeTab) {
+      activeTab.classList.remove('border-transparent', 'text-slate-500');
+      activeTab.classList.add('active', 'border-indigo-600', 'text-indigo-600');
+    }
+    
+    // Update add button text
+    const addButton = document.getElementById('addEntityText');
+    const statusColumn = document.getElementById('statusColumn');
+    if (addButton) {
+      switch (tabType) {
+        case 'agents':
+          addButton.textContent = 'Add New Agent';
+          if (statusColumn) statusColumn.textContent = 'Status';
+          break;
+        case 'suppliers':
+          addButton.textContent = 'Add New Supplier';
+          if (statusColumn) statusColumn.textContent = 'Status';
+          break;
+        case 'customers':
+          addButton.textContent = 'Add New Customer';
+          if (statusColumn) statusColumn.textContent = 'Status';
+          break;
+        case 'transport':
+          addButton.textContent = 'Add New Transport Provider';
+          if (statusColumn) statusColumn.textContent = 'Status';
+          break;
+      }
+    }
+    
+    // Show/hide filter groups
+    document.querySelectorAll('.filter-group').forEach(group => {
+      group.classList.add('hidden');
+    });
+    const activeFilterGroup = document.getElementById(tabType + 'Filters');
+    if (activeFilterGroup) {
+      activeFilterGroup.classList.remove('hidden');
+    }
+    
+    // Load entities for current tab
+    funApplyFilters();
+  } catch (error) {
+    console.error('Error switching tab:', error);
+    funShowError('Failed to switch tab');
+  }
+}
+
+// Apply filters and search
+function funApplyFilters() {
+  try {
+    const searchTerm = (document.getElementById('searchInput')?.value || '').toLowerCase();
+    let entities = [...allEntities[currentTab]];
+    
+    // Apply search filter
+    if (searchTerm) {
+      entities = entities.filter(entity => {
+        const name = entity.name || entity.fullName || '';
+        const email = entity.email || '';
+        const phone = entity.phone || '';
+        return name.toLowerCase().includes(searchTerm) ||
+               email.toLowerCase().includes(searchTerm) ||
+               phone.toLowerCase().includes(searchTerm);
+      });
+    }
+    
+    // Apply specific filters based on current tab
+    entities = funApplyTabSpecificFilters(entities);
+    
+    filteredEntities = entities;
+    funRenderEntityTable();
+    funUpdateClearFiltersButton();
+  } catch (error) {
+    console.error('Error applying filters:', error);
+    funShowError('Failed to apply filters');
+  }
+}
+
+// Apply tab-specific filters
+function funApplyTabSpecificFilters(entities) {
+  switch (currentTab) {
+    case 'agents':
+      return funApplyAgentFilters(entities);
+    case 'suppliers':
+      return funApplySupplierFilters(entities);
+    case 'customers':
+      return funApplyCustomerFilters(entities);
+    case 'transport':
+      return funApplyTransportFilters(entities);
+    default:
+      return entities;
+  }
+}
+
+// Apply agent filters
+function funApplyAgentFilters(entities) {
+  const waitlistStatus = document.getElementById('waitlistStatusFilter')?.value;
+  const status = document.getElementById('statusFilter')?.value;
+  const blacklist = document.getElementById('blacklistFilter')?.value;
+  
+  return entities.filter(agent => {
+    if (waitlistStatus && agent.waitlistStatus !== waitlistStatus) return false;
+    if (status && agent.status !== status) return false;
+    if (blacklist && agent.isBlacklisted.toString() !== blacklist) return false;
+    return true;
+  });
+}
+
+// Apply supplier filters
+function funApplySupplierFilters(entities) {
+  const city = document.getElementById('supplierCityFilter')?.value;
+  const state = document.getElementById('supplierStateFilter')?.value;
+  const businessType = document.getElementById('businessTypeFilter')?.value;
+  
+  return entities.filter(supplier => {
+    if (city && supplier.address?.city !== city) return false;
+    if (state && supplier.address?.state !== state) return false;
+    if (businessType && supplier.businessType !== businessType) return false;
+    return true;
+  });
+}
+
+// Apply customer filters
+function funApplyCustomerFilters(entities) {
+  const city = document.getElementById('customerCityFilter')?.value;
+  const state = document.getElementById('customerStateFilter')?.value;
+  const transport = document.getElementById('preferredTransportFilter')?.value;
+  
+  return entities.filter(customer => {
+    if (city && customer.address?.city !== city) return false;
+    if (state && customer.address?.state !== state) return false;
+    if (transport && customer.prefferedTransport !== transport) return false;
+    return true;
+  });
+}
+
+// Apply transport filters
+function funApplyTransportFilters(entities) {
+  const city = document.getElementById('transportCityFilter')?.value;
+  const state = document.getElementById('transportStateFilter')?.value;
+  
+  return entities.filter(transport => {
+    if (city && transport.address?.city !== city) return false;
+    if (state && transport.address?.state !== state) return false;
+    return true;
+  });
+}
+
+// Format address
+function funFormatAddress(address) {
+  if (!address) return 'N/A';
+  const parts = [address.street, address.city, address.state, address.pincode].filter(Boolean);
+  return parts.join(', ') || 'N/A';
+}
+
+// Get status badge HTML
+function funGetStatusBadge(entity, entityType) {
+  if (entityType === 'agents') {
+    let statusClass = '';
+    let statusText = '';
+    
+    if (entity.waitlistStatus === 'waitlisted') {
+      statusClass = 'bg-amber-100 text-amber-800';
+      statusText = 'Waitlisted';
+    } else if (entity.isBlacklisted) {
+      statusClass = 'bg-red-100 text-red-800';
+      statusText = 'Blacklisted';
+    } else if (entity.status === 'active') {
+      statusClass = 'bg-emerald-100 text-emerald-800';
+      statusText = 'Active';
+    } else {
+      statusClass = 'bg-slate-100 text-slate-800';
+      statusText = 'Inactive';
+    }
+    
+    return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${statusClass}">${statusText}</span>`;
+  } else {
+    const isActive = entity.isActive;
+    const statusClass = isActive ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-800';
+    const statusText = isActive ? 'Active' : 'Inactive';
+    return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${statusClass}">${statusText}</span>`;
+  }
+}
+
+// Get action buttons HTML
+function funGetActionButtons(entity, entityType) {
+  let buttons = '';
+  
+  // View Details button
+  let detailsPage = '';
+  let idParam = '';
+  switch (entityType) {
+    case 'agents':
+      detailsPage = 'agent_details.html';
+      idParam = 'agentId';
+      break;
+    case 'suppliers':
+      detailsPage = 'supplier_details.html';
+      idParam = 'supplierId';
+      break;
+    case 'customers':
+      detailsPage = 'customer_details.html';
+      idParam = 'customerId';
+      break;
+    case 'transport':
+      detailsPage = 'transport_provider_details.html';
+      idParam = 'transportProviderId';
+      break;
+  }
+  
+  buttons += `
+    <button 
+      onclick="window.location.href='${detailsPage}?${idParam}=${entity.id}'"
+      class="inline-flex items-center p-1.5 text-slate-400 hover:text-indigo-600 transition-colors"
+      title="View Details"
+    >
+      <i data-lucide="eye" class="w-4 h-4"></i>
+    </button>
+  `;
+  
+  // Edit button
+  let editPage = '';
+  switch (entityType) {
+    case 'customers':
+      editPage = 'edit_customer.html';
+      break;
+    case 'suppliers':
+      editPage = 'edit_supplier.html';
+      break;
+    case 'transport':
+      editPage = 'edit_transport_provider.html';
+      break;
+  }
+  
+  if (editPage) {
+    buttons += `
+      <button 
+        onclick="window.location.href='${editPage}?${idParam}=${entity.id}'"
+        class="inline-flex items-center p-1.5 text-slate-400 hover:text-amber-600 transition-colors"
+        title="Edit"
+      >
+        <i data-lucide="edit" class="w-4 h-4"></i>
+      </button>
+    `;
+  }
+  
+  // Approve button for agents
+  if (entityType === 'agents' && entity.waitlistStatus === 'waitlisted') {
+    buttons += `
+      <button 
+        onclick="funShowApprovalModal('${entity.id}')"
+        class="inline-flex items-center p-1.5 text-slate-400 hover:text-emerald-600 transition-colors"
+        title="Approve"
+      >
+        <i data-lucide="check-circle" class="w-4 h-4"></i>
+      </button>
+    `;
+  }
+  
+  // Delete button
+  buttons += `
+    <button 
+      onclick="funShowDeleteModal('${entity.id}', '${entityType}')"
+      class="inline-flex items-center p-1.5 text-slate-400 hover:text-red-600 transition-colors"
+      title="Delete"
+    >
+      <i data-lucide="trash-2" class="w-4 h-4"></i>
+    </button>
+  `;
+  
+  return `<div class="flex items-center gap-1">${buttons}</div>`;
+}
+
+// Render entity table
+function funRenderEntityTable() {
+  const tableBody = document.getElementById('entityTableBody');
+  const emptyState = document.getElementById('emptyState');
+  
+  if (!tableBody || !emptyState) return;
+  
+  if (filteredEntities.length === 0) {
+    tableBody.innerHTML = '';
+    emptyState.classList.remove('hidden');
+    return;
+  }
+  
+  emptyState.classList.add('hidden');
+  
+  const rows = filteredEntities.map(entity => {
+    const name = entity.name || entity.fullName || 'N/A';
+    const address = funFormatAddress(entity.address || entity.location);
+    const email = entity.email || 'N/A';
+    const phone = entity.phone || 'N/A';
+    const statusBadge = funGetStatusBadge(entity, currentTab);
+    const actionButtons = funGetActionButtons(entity, currentTab);
+    
+    return `
+      <tr class="border-b border-slate-100 hover:bg-slate-50">
+        <td class="py-3 px-4">
+          <div class="font-medium text-slate-900">${name}</div>
+        </td>
+        <td class="py-3 px-4">
+          <div class="text-sm text-slate-600">${address}</div>
+        </td>
+        <td class="py-3 px-4">
+          <div class="text-sm text-slate-600">${email}</div>
+        </td>
+        <td class="py-3 px-4">
+          <div class="text-sm text-slate-600">${phone}</div>
+        </td>
+        <td class="py-3 px-4">
+          ${statusBadge}
+        </td>
+        <td class="py-3 px-4">
+          ${actionButtons}
+        </td>
+      </tr>
+    `;
+  }).join('');
+  
+  tableBody.innerHTML = rows;
+}
+
+// Toggle filters panel
+function funToggleFilters() {
+  const panel = document.getElementById('filterPanel');
+  if (panel) {
+    panel.classList.toggle('hidden');
+  }
+}
+
+// Update clear filters button visibility
+function funUpdateClearFiltersButton() {
+  const clearBtn = document.getElementById('clearFiltersBtn');
+  if (!clearBtn) return;
+  
+  const hasActiveFilters = funHasActiveFilters();
+  if (hasActiveFilters) {
+    clearBtn.classList.remove('hidden');
+    clearBtn.classList.add('inline-flex');
+  } else {
+    clearBtn.classList.add('hidden');
+    clearBtn.classList.remove('inline-flex');
+  }
+}
+
+// Check if any filters are active
+function funHasActiveFilters() {
+  const searchInput = document.getElementById('searchInput');
+  if (searchInput && searchInput.value.trim()) return true;
+  
+  // Check all filter selects
+  const filterSelects = document.querySelectorAll('#filterPanel select');
+  for (const select of filterSelects) {
+    if (select.value) return true;
+  }
+  
+  return false;
+}
+
+// Clear all filters
+function funClearFilters() {
+  // Clear search
+  const searchInput = document.getElementById('searchInput');
+  if (searchInput) searchInput.value = '';
+  
+  // Clear all filter selects
+  document.querySelectorAll('#filterPanel select').forEach(select => {
+    select.value = '';
+  });
+  
+  funApplyFilters();
+}
+
+// Add new entity
+function funAddEntity() {
+  let targetPage = '';
+  switch (currentTab) {
+    case 'customers':
+      targetPage = 'add_customer.html';
+      break;
+    case 'suppliers':
+      targetPage = 'add_supplier.html';
+      break;
+    case 'transport':
+      targetPage = 'add_transport_provider.html';
+      break;
+    default:
+      funShowError('Adding agents is not supported from this interface');
+      return;
+  }
+  
+  if (targetPage) {
+    window.location.href = targetPage;
+  }
+}
+
+// Download report
+function funDownloadReport() {
+  try {
+    const entityName = currentTab.charAt(0).toUpperCase() + currentTab.slice(1);
+    const csvData = funGenerateCSV();
+    const blob = new Blob([csvData], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    const url = URL.createObjectURL(blob);
+    link.setAttribute('href', url);
+    link.setAttribute('download', `${entityName}_Report_${new Date().toISOString().split('T')[0]}.csv`);
+    link.style.visibility = 'hidden';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  } catch (error) {
+    console.error('Error downloading report:', error);
+    funShowError('Failed to download report');
+  }
+}
+
+// Generate CSV data
+function funGenerateCSV() {
+  const headers = ['Name', 'Address', 'Email', 'Phone', 'Status'];
+  const rows = filteredEntities.map(entity => {
+    const name = entity.name || entity.fullName || '';
+    const address = funFormatAddress(entity.address || entity.location);
+    const email = entity.email || '';
+    const phone = entity.phone || '';
+    let status = '';
+    
+    if (currentTab === 'agents') {
+      if (entity.waitlistStatus === 'waitlisted') status = 'Waitlisted';
+      else if (entity.isBlacklisted) status = 'Blacklisted';
+      else if (entity.status === 'active') status = 'Active';
+      else status = 'Inactive';
+    } else {
+      status = entity.isActive ? 'Active' : 'Inactive';
+    }
+    
+    return [name, address, email, phone, status];
+  });
+  
+  const csvContent = [headers, ...rows]
+    .map(row => row.map(field => `"${field.replace(/"/g, '""')}"`).join(','))
+    .join('\n');
+    
+  return csvContent;
+}
+
+// Show delete modal
+function funShowDeleteModal(entityId, entityType) {
+  try {
+    const entity = allEntities[entityType]?.find(e => e.id === entityId);
+    if (!entity) {
+      funShowError('Entity not found');
+      return;
+    }
+    
+    deleteEntityData = { entity, entityType };
+    
+    // Update modal content
+    const entityName = entity.name || entity.fullName || 'Unknown';
+    funUpdateElement('deleteEntityName', entityName);
+    
+    // Check for dependencies
+    const dependencyCount = funGetEntityDependencyCount(entityId, entityType);
+    const dependencyWarning = document.getElementById('dependencyWarning');
+    const dependencyCountElement = document.getElementById('dependencyCount');
+    
+    if (dependencyCount > 0 && dependencyWarning && dependencyCountElement) {
+      dependencyWarning.classList.remove('hidden');
+      dependencyCountElement.textContent = dependencyCount;
+    } else if (dependencyWarning) {
+      dependencyWarning.classList.add('hidden');
+    }
+    
+    // Show modal
+    const modal = document.getElementById('deleteModal');
+    if (modal) {
+      modal.classList.remove('hidden');
+    }
+  } catch (error) {
+    console.error('Error showing delete modal:', error);
+    funShowError('Failed to show delete confirmation');
+  }
+}
+
+// Get entity dependency count
+function funGetEntityDependencyCount(entityId, entityType) {
+  try {
+    const orders = funGetDataSafely('orders') || [];
+    let dependencyField = '';
+    
+    switch (entityType) {
+      case 'agents':
+        dependencyField = 'agentId';
+        break;
+      case 'suppliers':
+        dependencyField = 'supplierId';
+        break;
+      case 'customers':
+        dependencyField = 'customerId';
+        break;
+      case 'transport':
+        dependencyField = 'transportProviderId';
+        break;
+      default:
+        return 0;
+    }
+    
+    return orders.filter(order => order[dependencyField] === entityId).length;
+  } catch (error) {
+    console.error('Error getting dependency count:', error);
+    return 0;
+  }
+}
+
+// Close delete modal
+function funCloseDeleteModal() {
+  const modal = document.getElementById('deleteModal');
+  if (modal) {
+    modal.classList.add('hidden');
+  }
+  deleteEntityData = null;
+}
+
+// Confirm delete
+function funConfirmDelete() {
+  try {
+    if (!deleteEntityData) {
+      funShowError('No entity selected for deletion');
+      return;
+    }
+    
+    const { entity, entityType } = deleteEntityData;
+    
+    // Get the correct storage key
+    let storageKey = '';
+    switch (entityType) {
+      case 'agents':
+        storageKey = 'users';
+        break;
+      case 'suppliers':
+        storageKey = 'suppliers';
+        break;
+      case 'customers':
+        storageKey = 'customers';
+        break;
+      case 'transport':
+        storageKey = 'transportProviders';
+        break;
+    }
+    
+    if (!storageKey) {
+      funShowError('Invalid entity type');
+      return;
+    }
+    
+    // Remove from localStorage
+    const entities = funGetDataSafely(storageKey);
+    const updatedEntities = entities.filter(e => e.id !== entity.id);
+    localStorage.setItem(storageKey, JSON.stringify(updatedEntities));
+    
+    // Update local cache
+    if (entityType === 'agents') {
+      allEntities.agents = allEntities.agents.filter(e => e.id !== entity.id);
+    } else {
+      allEntities[entityType] = allEntities[entityType].filter(e => e.id !== entity.id);
+    }
+    
+    // Refresh UI
+    funUpdateStatistics();
+    funApplyFilters();
+    funCloseDeleteModal();
+    
+    alert(`${entity.name || entity.fullName} has been deleted successfully.`);
+  } catch (error) {
+    console.error('Error deleting entity:', error);
+    funShowError('Failed to delete entity');
+  }
+}
+
+// Show approval modal
+function funShowApprovalModal(agentId) {
+  try {
+    const agent = allEntities.agents.find(a => a.id === agentId);
+    if (!agent) {
+      funShowError('Agent not found');
+      return;
+    }
+    
+    approvalAgentData = agent;
+    
+    // Populate modal fields
+    funUpdateElement('approvalAgentName', agent.fullName || 'N/A');
+    funUpdateElement('approvalAgentEmail', agent.email || 'N/A');
+    funUpdateElement('approvalAgentPhone', agent.phone || 'N/A');
+    funUpdateElement('approvalAgentLocation', funFormatAddress(agent.location));
+    
+    // Update waitlist status badge
+    const statusElement = document.getElementById('approvalWaitlistStatus');
+    if (statusElement) {
+      const statusClass = agent.waitlistStatus === 'waitlisted' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800';
+      statusElement.className = `inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${statusClass}`;
+      statusElement.textContent = agent.waitlistStatus === 'waitlisted' ? 'Waitlisted' : 'Approved';
+    }
+    
+    // Format and display created date
+    if (agent.createdAt) {
+      const date = new Date(agent.createdAt);
+      funUpdateElement('approvalCreatedAt', date.toLocaleDateString('en-US', {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric'
+      }));
+    }
+    
+    // Show modal
+    const modal = document.getElementById('approvalModal');
+    if (modal) {
+      modal.classList.remove('hidden');
+    }
+  } catch (error) {
+    console.error('Error showing approval modal:', error);
+    funShowError('Failed to show approval dialog');
+  }
+}
+
+// Close approval modal
+function funCloseApprovalModal() {
+  const modal = document.getElementById('approvalModal');
+  if (modal) {
+    modal.classList.add('hidden');
+  }
+  approvalAgentData = null;
+}
+
+// Approve agent
+function funApproveAgent() {
+  try {
+    if (!approvalAgentData) {
+      funShowError('No agent selected for approval');
+      return;
+    }
+    
+    const agentId = approvalAgentData.id;
+    
+    // Update agent in localStorage
+    const users = funGetDataSafely('users');
+    const updatedUsers = users.map(user => {
+      if (user.id === agentId) {
+        return {
+          ...user,
+          waitlistStatus: 'approved',
+          isBlacklisted: false,
+          status: 'active'
+        };
+      }
+      return user;
+    });
+    
+    localStorage.setItem('users', JSON.stringify(updatedUsers));
+    
+    // Update local cache
+    allEntities.agents = allEntities.agents.map(agent => {
+      if (agent.id === agentId) {
+        return {
+          ...agent,
+          waitlistStatus: 'approved',
+          isBlacklisted: false,
+          status: 'active'
+        };
+      }
+      return agent;
+    });
+    
+    // Refresh UI
+    funUpdateStatistics();
+    funApplyFilters();
+    funCloseApprovalModal();
+    
+    alert(`${approvalAgentData.fullName} has been approved successfully.`);
+  } catch (error) {
+    console.error('Error approving agent:', error);
+    funShowError('Failed to approve agent');
+  }
+}
+
+// Blacklist agent
+function funBlacklistAgent() {
+  try {
+    if (!approvalAgentData) {
+      funShowError('No agent selected for blacklisting');
+      return;
+    }
+    
+    const agentId = approvalAgentData.id;
+    
+    // Update agent in localStorage
+    const users = funGetDataSafely('users');
+    const updatedUsers = users.map(user => {
+      if (user.id === agentId) {
+        return {
+          ...user,
+          isBlacklisted: true,
+          status: 'inactive'
+        };
+      }
+      return user;
+    });
+    
+    localStorage.setItem('users', JSON.stringify(updatedUsers));
+    
+    // Update local cache
+    allEntities.agents = allEntities.agents.map(agent => {
+      if (agent.id === agentId) {
+        return {
+          ...agent,
+          isBlacklisted: true,
+          status: 'inactive'
+        };
+      }
+      return agent;
+    });
+    
+    // Refresh UI
+    funUpdateStatistics();
+    funApplyFilters();
+    funCloseApprovalModal();
+    
+    alert(`${approvalAgentData.fullName} has been blacklisted.`);
+  } catch (error) {
+    console.error('Error blacklisting agent:', error);
+    funShowError('Failed to blacklist agent');
+  }
+}
+
+// Initialize page when DOM is ready
+document.addEventListener('DOMContentLoaded', () => {
+  funInitializeData();
+});
+</script></body></html>

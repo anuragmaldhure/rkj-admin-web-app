@@ -1,0 +1,1241 @@
+<html lang="en"><head>
+    <meta charset="UTF-8">
+    <title>Order Management Portal</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style type="text/tailwindcss">
+      @theme {
+        --color-primary: #4f46e5;
+        --color-primary-hover: #4338ca;
+        --color-primary-light: #eef2ff;
+        --color-secondary: #64748b;
+        --color-secondary-dark: #475569;
+        --color-accent: #f59e0b;
+        --color-background: #f8fafc;
+        --color-surface: #ffffff;
+        --color-neutral-border: #e2e8f0;
+        --color-neutral-on-background: #0f172a;
+        --color-neutral-on-surface: #1e293b;
+        --color-success: #10b981;
+        --color-success-light: #d1fae5;
+        --color-warning: #f59e0b;
+        --color-warning-light: #fef3c7;
+        --color-error: #ef4444;
+        --color-error-light: #fee2e2;
+        --color-info: #3b82f6;
+        --color-info-light: #dbeafe;
+
+        --header-height: 4rem;
+        --sidebar-width: 16rem;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      ::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+      }
+      ::-webkit-scrollbar-track {
+        background: #f1f1f1;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #cbd5e1;
+        border-radius: 4px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: #94a3b8;
+      }
+
+      .app-header {
+        height: var(--header-height);
+      }
+      .app-sidebar {
+        top: var(--header-height);
+        width: var(--sidebar-width);
+        height: calc(100vh - var(--header-height));
+        overflow-y: auto;
+        overflow-x: hidden;
+      }
+      .app-main {
+        margin-top: var(--header-height);
+        min-height: calc(100vh - var(--header-height));
+      }
+      @media (min-width: 768px) {
+        .app-main {
+          margin-left: var(--sidebar-width);
+        }
+      }
+
+      body.sidebar-open {
+        overflow: hidden;
+      }
+
+      @media (max-width: 767px) {
+        .app-sidebar {
+          left: calc(-1 * var(--sidebar-width));
+          transition: left 0.3s ease-in-out;
+        }
+        .app-sidebar.open {
+          left: 0;
+        }
+      }
+
+      .nav-link.active {
+        border-left: 3px solid var(--color-primary);
+        padding-left: calc(1rem - 3px);
+      }
+
+      .popover {
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(-8px);
+        transition: opacity 0.2s ease-in-out, transform 0.2s ease-in-out,
+          visibility 0.2s ease-in-out;
+      }
+      .popover.visible {
+        opacity: 1;
+        visibility: visible;
+        transform: translateY(0);
+      }
+
+      .sidebar-backdrop {
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 0.3s ease-in-out, visibility 0.3s ease-in-out;
+      }
+      .sidebar-backdrop.active {
+        opacity: 1;
+        visibility: visible;
+      }
+    </style>
+  <title>Dashboard - Order Management Portal</title></head>
+  <body class="bg-slate-50 text-slate-900 overflow-x-hidden">
+    <header class="app-header fixed top-0 left-0 right-0 bg-white border-b border-slate-200 z-40">
+      <div class="h-full max-w-[1920px] mx-auto px-4 md:px-6 flex justify-between items-center">
+        <div class="flex items-center gap-3">
+          <button id="mobileMenuToggle" class="flex items-center justify-center w-10 h-10 rounded-md text-slate-500 hover:bg-slate-100 hover:text-slate-900 transition-all duration-200 cursor-pointer border-0 bg-transparent md:hidden focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600 focus-visible:outline-offset-2" aria-label="Toggle navigation menu" aria-expanded="false">
+            <i data-lucide="menu" class="w-6 h-6"></i>
+          </button>
+
+          <div class="flex items-center gap-3">
+            <div class="w-8 h-8 bg-indigo-600 rounded-lg flex items-center justify-center">
+              <svg viewBox="0 0 400 400" width="20" height="20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="56" y="56" width="288" height="288" rx="32" fill="none" stroke="#ffffff" stroke-width="20"></rect>
+                <rect x="106" y="114" width="188" height="32" rx="8" fill="#ffffff"></rect>
+                <rect x="106" y="176" width="160" height="32" rx="8" fill="#ffffff"></rect>
+                <rect x="106" y="238" width="100" height="32" rx="8" fill="#ffffff"></rect>
+                <circle cx="313" cy="130" r="8" fill="#f59e0b"></circle>
+              </svg>
+            </div>
+            <h1 class="text-lg md:text-xl font-bold text-slate-900">
+              Order Management
+            </h1>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 md:gap-3">
+          <button id="userProfileButton" class="flex items-center gap-3 px-3 py-2 rounded-lg border border-transparent hover:bg-slate-50 hover:border-slate-200 transition-all duration-200 cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600 focus-visible:outline-offset-2" aria-label="User profile menu" aria-expanded="false" aria-haspopup="true">
+            <div id="userAvatar" class="w-8 h-8 bg-indigo-600 text-white rounded-full flex items-center justify-center text-sm font-semibold shrink-0"></div>
+            <div class="hidden sm:flex flex-col items-start">
+              <div id="userName" class="text-sm font-medium text-slate-900"></div>
+            </div>
+            <i data-lucide="chevron-down" class="w-4 h-4 text-slate-500 hidden sm:block"></i>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div id="userProfilePopover" class="popover absolute top-[4.5rem] right-4 md:right-6 w-72 bg-white border border-slate-200 rounded-lg shadow-xl z-50" role="dialog" aria-labelledby="popoverUserName" data-portal="body">
+      <div class="p-4">
+        <div class="flex items-center gap-3 pb-3 mb-3 border-b border-slate-100">
+          <div id="popoverUserAvatar" class="w-8 h-8 bg-indigo-600 text-white rounded-full flex items-center justify-center text-sm font-semibold shrink-0"></div>
+          <div class="flex-1 min-w-0">
+            <div id="popoverUserName" class="font-semibold text-slate-900 truncate"></div>
+            <div id="popoverUserEmail" class="text-xs text-slate-500 truncate"></div>
+          </div>
+        </div>
+
+        <div class="space-y-1">
+          <button id="signOutButton" class="w-full flex items-center gap-3 px-3 py-2 text-sm font-medium text-red-500 hover:bg-red-50 rounded-md transition-all duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600 focus-visible:outline-offset-2">
+            <i data-lucide="log-out" class="w-4 h-4"></i>
+            Sign Out
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div id="sidebarBackdrop" class="sidebar-backdrop fixed inset-0 bg-black/50 z-20 md:hidden" style="top: var(--header-height)"></div>
+
+    <aside id="sidebar" class="app-sidebar fixed left-0 bg-white border-r border-slate-200 overflow-y-auto z-30 transition-transform duration-300 ease-in-out">
+      <nav class="p-4" role="navigation" aria-label="Main navigation">
+        <div class="py-6 border-b border-slate-100 first:pt-0 last:border-b-0">
+          <div class="px-4 pb-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
+            Main
+          </div>
+          <div class="space-y-1">
+            <a href="dashboard.html" class="nav-link flex items-center gap-3 px-4 py-3 text-sm font-medium text-slate-700 hover:bg-slate-100 hover:text-indigo-600 rounded-lg transition-all duration-200 no-underline active bg-indigo-50 text-indigo-600" data-page="dashboard">
+              <i data-lucide="home" class="w-5 h-5"></i>
+              <span>Dashboard</span>
+            </a>
+            <a href="orders_list.html" class="nav-link flex items-center gap-3 px-4 py-3 text-sm font-medium text-slate-700 hover:bg-slate-100 hover:text-indigo-600 rounded-lg transition-all duration-200 no-underline" data-page="orders_list">
+              <i data-lucide="package" class="w-5 h-5"></i>
+              <span>Orders</span>
+            </a>
+            <a href="pending_orders.html" class="nav-link flex items-center gap-3 px-4 py-3 text-sm font-medium text-slate-700 hover:bg-slate-100 hover:text-indigo-600 rounded-lg transition-all duration-200 no-underline" data-page="pending_orders">
+              <i data-lucide="clock" class="w-5 h-5"></i>
+              <span>Pending Orders</span>
+            </a>
+            <a href="entity_management.html" class="nav-link flex items-center gap-3 px-4 py-3 text-sm font-medium text-slate-700 hover:bg-slate-100 hover:text-indigo-600 rounded-lg transition-all duration-200 no-underline" data-page="entity_management">
+              <i data-lucide="users" class="w-5 h-5"></i>
+              <span>Entity Management</span>
+            </a>
+            <a href="item_master_list.html" class="nav-link flex items-center gap-3 px-4 py-3 text-sm font-medium text-slate-700 hover:bg-slate-100 hover:text-indigo-600 rounded-lg transition-all duration-200 no-underline" data-page="item_master_list">
+              <i data-lucide="box" class="w-5 h-5"></i>
+              <span>Item Master</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="py-6 border-b border-slate-100 last:border-b-0">
+          <div class="px-4 pb-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
+            Quick Actions
+          </div>
+          <div class="space-y-1">
+            <a href="create_order.html" class="nav-link flex items-center gap-3 px-4 py-3 text-sm font-medium text-slate-700 hover:bg-slate-100 hover:text-indigo-600 rounded-lg transition-all duration-200 no-underline" data-page="create_order">
+              <i data-lucide="plus-circle" class="w-5 h-5"></i>
+              <span>Create Order</span>
+            </a>
+          </div>
+        </div>
+      </nav>
+    </aside>
+
+    <main class="app-main p-6" id="pageContent" role="main"><h1 class="text-2xl font-bold text-slate-900 mb-6">Dashboard</h1>
+
+<!-- Statistics Cards -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+  <div id="processedCard" class="bg-white rounded-lg border border-slate-200 p-6 hover:shadow-md transition-shadow cursor-pointer">
+    <div class="flex items-center justify-between">
+      <div>
+        <p class="text-sm font-medium text-slate-600">Processed Orders</p>
+        <p id="processedCount" class="text-2xl font-bold text-slate-900">0</p>
+      </div>
+      <div class="w-12 h-12 bg-emerald-100 rounded-lg flex items-center justify-center">
+        <i data-lucide="check-circle" class="w-6 h-6 text-emerald-500"></i>
+      </div>
+    </div>
+  </div>
+
+  <div id="unprocessedCard" class="bg-white rounded-lg border border-slate-200 p-6 hover:shadow-md transition-shadow cursor-pointer">
+    <div class="flex items-center justify-between">
+      <div>
+        <p class="text-sm font-medium text-slate-600">Unprocessed Orders</p>
+        <p id="unprocessedCount" class="text-2xl font-bold text-slate-900">0</p>
+      </div>
+      <div class="w-12 h-12 bg-amber-100 rounded-lg flex items-center justify-center">
+        <i data-lucide="clock" class="w-6 h-6 text-amber-500"></i>
+      </div>
+    </div>
+  </div>
+
+  <div id="cancelledCard" class="bg-white rounded-lg border border-slate-200 p-6 hover:shadow-md transition-shadow cursor-pointer">
+    <div class="flex items-center justify-between">
+      <div>
+        <p class="text-sm font-medium text-slate-600">Cancelled Orders</p>
+        <p id="cancelledCount" class="text-2xl font-bold text-slate-900">0</p>
+      </div>
+      <div class="w-12 h-12 bg-red-100 rounded-lg flex items-center justify-center">
+        <i data-lucide="x-circle" class="w-6 h-6 text-red-500"></i>
+      </div>
+    </div>
+  </div>
+
+  <div class="bg-white rounded-lg border border-slate-200 p-6">
+    <div class="flex items-center justify-between">
+      <div>
+        <p class="text-sm font-medium text-slate-600">Total Orders</p>
+        <p id="totalCount" class="text-2xl font-bold text-slate-900">0</p>
+      </div>
+      <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
+        <i data-lucide="package" class="w-6 h-6 text-blue-500"></i>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Revenue Metrics & Filters -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+  <!-- Revenue Cards -->
+  <div class="lg:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-6">
+    <div class="bg-white rounded-lg border border-slate-200 p-6">
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="text-sm font-medium text-slate-600">Realized Revenue</p>
+          <p id="realizedRevenue" class="text-2xl font-bold text-emerald-600">$0</p>
+        </div>
+        <div class="w-12 h-12 bg-emerald-100 rounded-lg flex items-center justify-center">
+          <i data-lucide="dollar-sign" class="w-6 h-6 text-emerald-500"></i>
+        </div>
+      </div>
+    </div>
+
+    <div class="bg-white rounded-lg border border-slate-200 p-6">
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="text-sm font-medium text-slate-600">Unrealized Revenue</p>
+          <p id="unrealizedRevenue" class="text-2xl font-bold text-amber-600">$0</p>
+        </div>
+        <div class="w-12 h-12 bg-amber-100 rounded-lg flex items-center justify-center">
+          <i data-lucide="trending-up" class="w-6 h-6 text-amber-500"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filters Panel -->
+  <div class="bg-white rounded-lg border border-slate-200 p-6">
+    <h3 class="text-lg font-semibold text-slate-900 mb-4">Filters</h3>
+    <div class="space-y-4">
+      <div>
+        <label class="block text-sm font-medium text-slate-700 mb-1">Date Range</label>
+        <div class="grid grid-cols-2 gap-2">
+          <input type="date" id="dateFrom" class="w-full px-3 py-2 border border-slate-200 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+          <input type="date" id="dateTo" class="w-full px-3 py-2 border border-slate-200 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+        </div>
+      </div>
+      
+      <div>
+        <label class="block text-sm font-medium text-slate-700 mb-1">Customer</label>
+        <select id="customerFilter" class="w-full px-3 py-2 border border-slate-200 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+          <option value="">All Customers</option>
+        </select>
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium text-slate-700 mb-1">Supplier</label>
+        <select id="supplierFilter" class="w-full px-3 py-2 border border-slate-200 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+          <option value="">All Suppliers</option>
+        </select>
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium text-slate-700 mb-1">Transport Provider</label>
+        <select id="transportFilter" class="w-full px-3 py-2 border border-slate-200 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+          <option value="">All Providers</option>
+        </select>
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium text-slate-700 mb-1">Agent</label>
+        <select id="agentFilter" class="w-full px-3 py-2 border border-slate-200 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+          <option value="">All Agents</option>
+        </select>
+      </div>
+
+      <button id="clearFilters" class="w-full bg-slate-100 text-slate-700 px-4 py-2 rounded-md text-sm font-medium hover:bg-slate-200 transition-colors">
+        Clear Filters
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Charts and Recent Orders -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+  <!-- Order Distribution Chart -->
+  <div class="bg-white rounded-lg border border-slate-200 p-6">
+    <h3 class="text-lg font-semibold text-slate-900 mb-4">Order Distribution</h3>
+    <div class="flex items-center justify-center h-64">
+      <canvas id="orderChart" width="300" height="300"></canvas>
+    </div>
+    <div id="chartLegend" class="mt-4 space-y-2">
+      <!-- Legend will be populated by JavaScript -->
+    </div>
+  </div>
+
+  <!-- Recent Orders -->
+  <div class="bg-white rounded-lg border border-slate-200 p-6">
+    <div class="flex items-center justify-between mb-4">
+      <h3 class="text-lg font-semibold text-slate-900">Recent Orders</h3>
+      <a href="orders_list.html" class="text-indigo-600 hover:text-indigo-700 text-sm font-medium">View All</a>
+    </div>
+    <div id="recentOrdersList" class="space-y-3">
+      <!-- Recent orders will be populated by JavaScript -->
+    </div>
+  </div>
+</div>
+
+<!-- Pending Approvals & Actions -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+  <!-- Pending Agent Approvals -->
+  <div id="approveAgentsCard" class="bg-white rounded-lg border border-slate-200 p-6 hover:shadow-md transition-shadow cursor-pointer">
+    <div class="flex items-center justify-between">
+      <div>
+        <h3 class="text-lg font-semibold text-slate-900 mb-2">Pending Agent Approvals</h3>
+        <p class="text-sm text-slate-600">Click to review and approve pending agents</p>
+        <p id="waitlistedCount" class="text-2xl font-bold text-amber-600 mt-2">0</p>
+      </div>
+      <div class="w-12 h-12 bg-amber-100 rounded-lg flex items-center justify-center">
+        <i data-lucide="user-check" class="w-6 h-6 text-amber-500"></i>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Actions -->
+  <div class="bg-white rounded-lg border border-slate-200 p-6">
+    <h3 class="text-lg font-semibold text-slate-900 mb-4">Quick Actions</h3>
+    <div class="space-y-3">
+      <a href="orders_list.html?status=unprocessed" class="block w-full bg-indigo-600 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-indigo-700 transition-colors text-center">
+        View Pending Orders
+      </a>
+      <a href="create_order.html" class="block w-full bg-emerald-600 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-emerald-700 transition-colors text-center">
+        Create New Order
+      </a>
+      <button id="refreshData" class="w-full bg-slate-100 text-slate-700 px-4 py-2 rounded-md text-sm font-medium hover:bg-slate-200 transition-colors">
+        <i data-lucide="refresh-cw" class="w-4 h-4 inline mr-2"></i>
+        Refresh Data
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Agent Approval Modal -->
+<div id="agentApprovalModal" data-portal="body" class="fixed inset-0 z-50 hidden">
+  <div class="flex items-center justify-center min-h-screen p-4 bg-black/50">
+    <div class="bg-white rounded-xl shadow-xl w-[min(92vw,42rem)] max-h-[90vh] overflow-y-auto">
+      <div class="p-6 border-b border-slate-200">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xl font-bold text-slate-900">Agent Approval</h2>
+          <button id="closeAgentModal" class="text-slate-400 hover:text-slate-600 transition-colors">
+            <i data-lucide="x" class="w-6 h-6"></i>
+          </button>
+        </div>
+      </div>
+      
+      <div class="p-6">
+        <div id="agentDetails" class="space-y-4">
+          <!-- Agent details will be populated by JavaScript -->
+        </div>
+      </div>
+
+      <div class="p-6 border-t border-slate-200 flex gap-3">
+        <button id="approveAgent" class="flex-1 bg-emerald-600 text-white px-4 py-2 rounded-md font-medium hover:bg-emerald-700 transition-colors">
+          Approve Agent
+        </button>
+        <button id="blacklistAgent" class="flex-1 bg-red-600 text-white px-4 py-2 rounded-md font-medium hover:bg-red-700 transition-colors">
+          Blacklist/Block
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+</main>
+
+    <script src="app.js"></script>
+    <script src="app_data.js"></script>
+    <script id="container-script">
+      (function () {
+        const TemplateUtils = (window.TemplateUtils =
+          window.TemplateUtils || {});
+
+        TemplateUtils.UserUtils =
+          TemplateUtils.UserUtils ||
+          (function createUserUtils() {
+            return {
+              getCurrentUser() {
+                try {
+                  let currentUserId = localStorage.getItem("currentUserId");
+                  if (!currentUserId) {
+                    localStorage.setItem("currentUserId", "user_admin_001");
+                    currentUserId = "user_admin_001";
+                  }
+
+                  const users = JSON.parse(localStorage.getItem("users") || "[]");
+                  return users.find(user => user.id === currentUserId) || null;
+                } catch (error) {
+                  console.error("Error retrieving user data:", error);
+                  return null;
+                }
+              },
+              signOut() {
+                try {
+                  localStorage.removeItem("currentUserId");
+                  window.location.reload();
+                } catch (error) {
+                  console.error("Error signing out:", error);
+                }
+              },
+              getUserDisplayName(user) {
+                if (!user) return "Guest";
+                return user.firstName && user.lastName
+                  ? `${user.firstName} ${user.lastName}`
+                  : user.firstName || user.lastName || "User";
+              },
+              getUserInitials(user) {
+                if (!user) return "?";
+                const first = user.firstName?.charAt(0) || "";
+                const last = user.lastName?.charAt(0) || "";
+                return (first + last).toUpperCase() || "U";
+              },
+            };
+          })();
+
+        if (TemplateUtils.__bootstrapped) {
+          if (typeof window.lucide?.createIcons === "function") {
+            window.lucide.createIcons();
+          }
+          return;
+        }
+
+        TemplateUtils.__bootstrapped = true;
+
+        const state = {
+          popoverVisible: false,
+          sidebarOpen: false,
+          resizeTimer: null,
+          observerFrame: null,
+          refs: {},
+        };
+
+        function ready(fn) {
+          if (document.readyState === "loading") {
+            document.addEventListener("DOMContentLoaded", fn, { once: true });
+          } else if (typeof queueMicrotask === "function") {
+            queueMicrotask(fn);
+          } else {
+            Promise.resolve().then(fn);
+          }
+        }
+
+        function safeLucide(callback) {
+          if (typeof window.lucide?.createIcons === "function") {
+            callback();
+          }
+        }
+
+        function cacheRefs() {
+          state.refs = {
+            userProfileButton: document.getElementById("userProfileButton"),
+            userProfilePopover: document.getElementById("userProfilePopover"),
+            userAvatar: document.getElementById("userAvatar"),
+            userName: document.getElementById("userName"),
+            popoverUserAvatar: document.getElementById("popoverUserAvatar"),
+            popoverUserName: document.getElementById("popoverUserName"),
+            popoverUserEmail: document.getElementById("popoverUserEmail"),
+            signOutButton: document.getElementById("signOutButton"),
+            mobileMenuToggle: document.getElementById("mobileMenuToggle"),
+            sidebar: document.getElementById("sidebar"),
+            sidebarBackdrop: document.getElementById("sidebarBackdrop"),
+            navLinks: document.querySelectorAll(".nav-link"),
+            pageContent: document.getElementById("pageContent"),
+          };
+        }
+
+        function initializeUserProfile() {
+          const { userAvatar, userName } = state.refs;
+          if (!userAvatar || !userName) return;
+
+          const currentUser = TemplateUtils.UserUtils.getCurrentUser();
+          if (currentUser) {
+            userAvatar.textContent =
+              TemplateUtils.UserUtils.getUserInitials(currentUser);
+            userName.textContent =
+              TemplateUtils.UserUtils.getUserDisplayName(currentUser);
+          } else {
+            userAvatar.textContent = "?";
+            userName.textContent = "Guest";
+          }
+        }
+
+        function populatePopover() {
+          const currentUser = TemplateUtils.UserUtils.getCurrentUser();
+          const { popoverUserAvatar, popoverUserName, popoverUserEmail } =
+            state.refs;
+          if (!popoverUserAvatar || !popoverUserName || !popoverUserEmail)
+            return;
+
+          if (currentUser) {
+            popoverUserAvatar.textContent =
+              TemplateUtils.UserUtils.getUserInitials(currentUser);
+            popoverUserName.textContent =
+              TemplateUtils.UserUtils.getUserDisplayName(currentUser);
+            popoverUserEmail.textContent = currentUser.email || "No email";
+          } else {
+            popoverUserAvatar.textContent = "?";
+            popoverUserName.textContent = "Guest";
+            popoverUserEmail.textContent = "Not logged in";
+          }
+        }
+
+        function toggleUserPopover(forceClose = false) {
+          const { userProfilePopover, userProfileButton } = state.refs;
+          if (!userProfilePopover || !userProfileButton) return;
+
+          const shouldOpen = forceClose ? false : !state.popoverVisible;
+          if (shouldOpen) {
+            populatePopover();
+            userProfilePopover.classList.add("visible");
+            userProfileButton.setAttribute("aria-expanded", "true");
+            state.popoverVisible = true;
+            const firstButton = userProfilePopover.querySelector("button");
+            if (firstButton) {
+              setTimeout(() => firstButton.focus(), 50);
+            }
+          } else {
+            userProfilePopover.classList.remove("visible");
+            userProfileButton.setAttribute("aria-expanded", "false");
+            state.popoverVisible = false;
+          }
+        }
+
+        function hideUserPopover() {
+          if (state.popoverVisible) {
+            toggleUserPopover(true);
+          }
+        }
+
+        function toggleMobileSidebar(forceClose = false) {
+          const { sidebar, sidebarBackdrop, mobileMenuToggle } = state.refs;
+          if (!sidebar || !sidebarBackdrop || !mobileMenuToggle) return;
+
+          const shouldOpen = forceClose ? false : !state.sidebarOpen;
+          state.sidebarOpen = shouldOpen;
+
+          sidebar.classList.toggle("open", shouldOpen);
+          sidebarBackdrop.classList.toggle("active", shouldOpen);
+          document.body.classList.toggle("sidebar-open", shouldOpen);
+          mobileMenuToggle.setAttribute(
+            "aria-expanded",
+            shouldOpen ? "true" : "false"
+          );
+        }
+
+        function closeMobileSidebar() {
+          if (state.sidebarOpen) {
+            toggleMobileSidebar(true);
+          }
+        }
+
+        function setActiveNavLink(pageId) {
+          if (!pageId) return;
+          const { navLinks } = state.refs;
+          navLinks?.forEach((link) => {
+            if (link.dataset.page === pageId) {
+              link.classList.add("active", "bg-indigo-50", "text-indigo-600");
+            } else {
+              link.classList.remove("active", "bg-indigo-50", "text-indigo-600");
+            }
+          });
+        }
+
+        TemplateUtils.setActiveNavLink = setActiveNavLink;
+        TemplateUtils.closeMobileSidebar = closeMobileSidebar;
+
+        function handleDocumentClick(event) {
+          const { userProfilePopover, userProfileButton } = state.refs;
+          if (
+            state.popoverVisible &&
+            userProfilePopover &&
+            userProfileButton &&
+            !userProfilePopover.contains(event.target) &&
+            !userProfileButton.contains(event.target)
+          ) {
+            hideUserPopover();
+          }
+        }
+
+        function handleKeydown(event) {
+          if (event.key !== "Escape") return;
+          if (state.popoverVisible) {
+            hideUserPopover();
+            state.refs.userProfileButton?.focus();
+          }
+          if (state.sidebarOpen) {
+            closeMobileSidebar();
+            state.refs.mobileMenuToggle?.focus();
+          }
+        }
+
+        function handleResize() {
+          clearTimeout(state.resizeTimer);
+          state.resizeTimer = setTimeout(() => {
+            if (window.innerWidth >= 768) {
+              closeMobileSidebar();
+            }
+          }, 200);
+        }
+
+        function bindEvents() {
+          const {
+            userProfileButton,
+            mobileMenuToggle,
+            sidebarBackdrop,
+            signOutButton,
+            navLinks,
+          } = state.refs;
+
+          userProfileButton?.addEventListener("click", (event) => {
+            event.stopPropagation();
+            toggleUserPopover();
+          });
+
+          mobileMenuToggle?.addEventListener("click", (event) => {
+            event.stopPropagation();
+            toggleMobileSidebar();
+          });
+
+          sidebarBackdrop?.addEventListener("click", () =>
+            closeMobileSidebar()
+          );
+
+          signOutButton?.addEventListener("click", () => {
+            if (confirm("Are you sure you want to sign out?")) {
+              TemplateUtils.UserUtils.signOut();
+            }
+          });
+
+          navLinks?.forEach((link) => {
+            link.addEventListener("click", () => closeMobileSidebar());
+          });
+
+          document.addEventListener("click", handleDocumentClick);
+          document.addEventListener("keydown", handleKeydown);
+          window.addEventListener("resize", handleResize);
+        }
+
+        function initializePortalTargets() {
+          document.querySelectorAll('[data-portal="body"]').forEach((node) => {
+            if (node.parentElement !== document.body) {
+              document.body.appendChild(node);
+            }
+          });
+        }
+
+        function observePageContent() {
+          const { pageContent } = state.refs;
+          if (!pageContent || typeof MutationObserver !== "function") return;
+
+          const observer = new MutationObserver(() => {
+            if (state.observerFrame) return;
+            state.observerFrame = requestAnimationFrame(() => {
+              state.observerFrame = null;
+              safeLucide(() => window.lucide.createIcons());
+            });
+          });
+
+          observer.observe(pageContent, { childList: true, subtree: true });
+          state.observer = observer;
+        }
+
+        function bootstrap() {
+          cacheRefs();
+          initializePortalTargets();
+          initializeUserProfile();
+          bindEvents();
+          safeLucide(() => window.lucide.createIcons());
+          observePageContent();
+        }
+
+        ready(bootstrap);
+      })();
+    </script>
+  
+
+<script>
+// Utility: portal a modal by id (idempotent)
+function funPortalModalToBody(id){
+  const el = document.getElementById(id);
+  if (el && el.parentElement !== document.body) document.body.appendChild(el);
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  // Auto-portal any modal declaring data-portal="body"
+  document.querySelectorAll('[data-portal="body"]').forEach(el => {
+    if (el.parentElement !== document.body) document.body.appendChild(el);
+  });
+
+  // Initialize dashboard
+  funInitializeDashboard();
+});
+
+// Safe data retrieval functions
+function funGetDataSafely(key) {
+  try {
+    const data = localStorage.getItem(key);
+    return data ? JSON.parse(data) : [];
+  } catch (error) {
+    console.error(`Error parsing ${key}:`, error);
+    return [];
+  }
+}
+
+function funFormatCurrency(amount) {
+  return new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: 'USD'
+  }).format(amount / 100);
+}
+
+function funFormatDate(dateString) {
+  try {
+    return new Date(dateString).toLocaleDateString('en-US', {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric'
+    });
+  } catch {
+    return 'Invalid Date';
+  }
+}
+
+function funGetEntityName(entityArray, entityId) {
+  const entity = entityArray.find(item => item.id === entityId);
+  return entity ? (entity.name || entity.fullName || 'Unknown') : 'Unknown';
+}
+
+let dashboardData = {
+  orders: [],
+  customers: [],
+  suppliers: [],
+  transportProviders: [],
+  users: [],
+  filteredOrders: []
+};
+
+let currentAgent = null;
+
+function funInitializeDashboard() {
+  // Load all data
+  dashboardData.orders = funGetDataSafely('orders');
+  dashboardData.customers = funGetDataSafely('customers');
+  dashboardData.suppliers = funGetDataSafely('suppliers');
+  dashboardData.transportProviders = funGetDataSafely('transportProviders');
+  dashboardData.users = funGetDataSafely('users');
+  
+  // Initialize filtered data
+  dashboardData.filteredOrders = [...dashboardData.orders];
+
+  // Populate filter dropdowns
+  funPopulateFilterDropdowns();
+
+  // Calculate and display metrics
+  funUpdateDashboardMetrics();
+
+  // Display recent orders
+  funDisplayRecentOrders();
+
+  // Display chart
+  funDisplayOrderChart();
+
+  // Display agent approval count
+  funDisplayAgentApprovalCount();
+
+  // Bind events
+  funBindDashboardEvents();
+}
+
+function funPopulateFilterDropdowns() {
+  const customerSelect = document.getElementById('customerFilter');
+  const supplierSelect = document.getElementById('supplierFilter');
+  const transportSelect = document.getElementById('transportFilter');
+  const agentSelect = document.getElementById('agentFilter');
+
+  if (customerSelect) {
+    customerSelect.innerHTML = '<option value="">All Customers</option>';
+    dashboardData.customers.forEach(customer => {
+      const option = document.createElement('option');
+      option.value = customer.id;
+      option.textContent = customer.name;
+      customerSelect.appendChild(option);
+    });
+  }
+
+  if (supplierSelect) {
+    supplierSelect.innerHTML = '<option value="">All Suppliers</option>';
+    dashboardData.suppliers.forEach(supplier => {
+      const option = document.createElement('option');
+      option.value = supplier.id;
+      option.textContent = supplier.name;
+      supplierSelect.appendChild(option);
+    });
+  }
+
+  if (transportSelect) {
+    transportSelect.innerHTML = '<option value="">All Providers</option>';
+    dashboardData.transportProviders.forEach(provider => {
+      const option = document.createElement('option');
+      option.value = provider.id;
+      option.textContent = provider.name;
+      transportSelect.appendChild(option);
+    });
+  }
+
+  if (agentSelect) {
+    agentSelect.innerHTML = '<option value="">All Agents</option>';
+    dashboardData.users.filter(user => user.role === 'agent').forEach(agent => {
+      const option = document.createElement('option');
+      option.value = agent.id;
+      option.textContent = agent.fullName;
+      agentSelect.appendChild(option);
+    });
+  }
+}
+
+function funApplyFilters() {
+  const dateFrom = document.getElementById('dateFrom')?.value;
+  const dateTo = document.getElementById('dateTo')?.value;
+  const customerId = document.getElementById('customerFilter')?.value;
+  const supplierId = document.getElementById('supplierFilter')?.value;
+  const transportId = document.getElementById('transportFilter')?.value;
+  const agentId = document.getElementById('agentFilter')?.value;
+
+  dashboardData.filteredOrders = dashboardData.orders.filter(order => {
+    // Date filter
+    if (dateFrom && new Date(order.createdAt) < new Date(dateFrom)) return false;
+    if (dateTo && new Date(order.createdAt) > new Date(dateTo + 'T23:59:59')) return false;
+    
+    // Entity filters
+    if (customerId && order.customerId !== customerId) return false;
+    if (supplierId && order.supplierId !== supplierId) return false;
+    if (transportId && order.transportProviderId !== transportId) return false;
+    if (agentId && order.agentId !== agentId) return false;
+
+    return true;
+  });
+
+  funUpdateDashboardMetrics();
+  funDisplayRecentOrders();
+  funDisplayOrderChart();
+}
+
+function funUpdateDashboardMetrics() {
+  const orders = dashboardData.filteredOrders;
+  
+  const processedCount = orders.filter(order => order.status === 'processed').length;
+  const unprocessedCount = orders.filter(order => order.status === 'unprocessed').length;
+  const cancelledCount = orders.filter(order => order.status === 'cancelled').length;
+  const totalCount = orders.length;
+
+  const realizedRevenue = orders
+    .filter(order => order.status === 'processed')
+    .reduce((sum, order) => sum + (order.totalAmount || 0), 0);
+
+  const unrealizedRevenue = orders
+    .filter(order => order.status === 'unprocessed')
+    .reduce((sum, order) => sum + (order.totalAmount || 0), 0);
+
+  // Update display
+  const processedEl = document.getElementById('processedCount');
+  const unprocessedEl = document.getElementById('unprocessedCount');
+  const cancelledEl = document.getElementById('cancelledCount');
+  const totalEl = document.getElementById('totalCount');
+  const realizedEl = document.getElementById('realizedRevenue');
+  const unrealizedEl = document.getElementById('unrealizedRevenue');
+
+  if (processedEl) processedEl.textContent = processedCount;
+  if (unprocessedEl) unprocessedEl.textContent = unprocessedCount;
+  if (cancelledEl) cancelledEl.textContent = cancelledCount;
+  if (totalEl) totalEl.textContent = totalCount;
+  if (realizedEl) realizedEl.textContent = funFormatCurrency(realizedRevenue);
+  if (unrealizedEl) unrealizedEl.textContent = funFormatCurrency(unrealizedRevenue);
+}
+
+function funDisplayRecentOrders() {
+  const recentOrdersList = document.getElementById('recentOrdersList');
+  if (!recentOrdersList) return;
+
+  const recentOrders = dashboardData.filteredOrders
+    .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+    .slice(0, 5);
+
+  if (recentOrders.length === 0) {
+    recentOrdersList.innerHTML = '<p class="text-slate-500 text-sm">No orders found</p>';
+    return;
+  }
+
+  recentOrdersList.innerHTML = recentOrders.map(order => {
+    const customerName = funGetEntityName(dashboardData.customers, order.customerId);
+    const statusClass = order.status === 'processed' ? 'text-emerald-600 bg-emerald-100' :
+                       order.status === 'unprocessed' ? 'text-amber-600 bg-amber-100' :
+                       'text-red-600 bg-red-100';
+
+    return `
+      <div class="border border-slate-200 rounded-lg p-3 hover:bg-slate-50 cursor-pointer transition-colors" onclick="window.location.href='order_details.html?orderId=${order.orderId}'">
+        <div class="flex items-center justify-between mb-2">
+          <span class="font-medium text-slate-900">${order.orderId}</span>
+          <span class="px-2 py-1 rounded-full text-xs font-medium ${statusClass}">${order.status}</span>
+        </div>
+        <div class="text-sm text-slate-600 mb-1">${customerName}</div>
+        <div class="flex items-center justify-between">
+          <span class="text-sm font-medium text-slate-900">${funFormatCurrency(order.totalAmount)}</span>
+          <span class="text-xs text-slate-500">${funFormatDate(order.createdAt)}</span>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function funDisplayOrderChart() {
+  const canvas = document.getElementById('orderChart');
+  const legendEl = document.getElementById('chartLegend');
+  if (!canvas || !legendEl) return;
+
+  const ctx = canvas.getContext('2d');
+  const orders = dashboardData.filteredOrders;
+  
+  const processedCount = orders.filter(order => order.status === 'processed').length;
+  const unprocessedCount = orders.filter(order => order.status === 'unprocessed').length;
+  const cancelledCount = orders.filter(order => order.status === 'cancelled').length;
+  const total = orders.length;
+
+  if (total === 0) {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    legendEl.innerHTML = '<p class="text-slate-500 text-sm">No data to display</p>';
+    return;
+  }
+
+  const data = [
+    { label: 'Processed', value: processedCount, color: '#10b981' },
+    { label: 'Unprocessed', value: unprocessedCount, color: '#f59e0b' },
+    { label: 'Cancelled', value: cancelledCount, color: '#ef4444' }
+  ].filter(item => item.value > 0);
+
+  // Draw pie chart
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  const centerX = canvas.width / 2;
+  const centerY = canvas.height / 2;
+  const radius = Math.min(centerX, centerY) - 20;
+
+  let currentAngle = 0;
+  data.forEach(item => {
+    const sliceAngle = (item.value / total) * 2 * Math.PI;
+    
+    ctx.beginPath();
+    ctx.moveTo(centerX, centerY);
+    ctx.arc(centerX, centerY, radius, currentAngle, currentAngle + sliceAngle);
+    ctx.closePath();
+    ctx.fillStyle = item.color;
+    ctx.fill();
+    
+    currentAngle += sliceAngle;
+  });
+
+  // Update legend
+  legendEl.innerHTML = data.map(item => {
+    const percentage = ((item.value / total) * 100).toFixed(1);
+    return `
+      <div class="flex items-center gap-3">
+        <div class="w-3 h-3 rounded-full" style="background-color: ${item.color}"></div>
+        <span class="text-sm text-slate-700">${item.label}: ${item.value} (${percentage}%)</span>
+      </div>
+    `;
+  }).join('');
+}
+
+function funDisplayAgentApprovalCount() {
+  const waitlistedCountEl = document.getElementById('waitlistedCount');
+  if (!waitlistedCountEl) return;
+
+  const waitlistedAgents = dashboardData.users.filter(user => 
+    user.role === 'agent' && user.waitlistStatus === 'waitlisted'
+  );
+
+  waitlistedCountEl.textContent = waitlistedAgents.length;
+}
+
+function funBindDashboardEvents() {
+  // Filter events
+  ['dateFrom', 'dateTo', 'customerFilter', 'supplierFilter', 'transportFilter', 'agentFilter'].forEach(id => {
+    const element = document.getElementById(id);
+    if (element) {
+      element.addEventListener('change', funApplyFilters);
+    }
+  });
+
+  // Clear filters
+  const clearFiltersBtn = document.getElementById('clearFilters');
+  if (clearFiltersBtn) {
+    clearFiltersBtn.addEventListener('click', () => {
+      ['dateFrom', 'dateTo', 'customerFilter', 'supplierFilter', 'transportFilter', 'agentFilter'].forEach(id => {
+        const element = document.getElementById(id);
+        if (element) element.value = '';
+      });
+      funApplyFilters();
+    });
+  }
+
+  // Card clicks
+  const processedCard = document.getElementById('processedCard');
+  if (processedCard) {
+    processedCard.addEventListener('click', () => {
+      window.location.href = 'orders_list.html?status=processed';
+    });
+  }
+
+  const unprocessedCard = document.getElementById('unprocessedCard');
+  if (unprocessedCard) {
+    unprocessedCard.addEventListener('click', () => {
+      window.location.href = 'orders_list.html?status=unprocessed';
+    });
+  }
+
+  const cancelledCard = document.getElementById('cancelledCard');
+  if (cancelledCard) {
+    cancelledCard.addEventListener('click', () => {
+      window.location.href = 'orders_list.html?status=cancelled';
+    });
+  }
+
+  const approveAgentsCard = document.getElementById('approveAgentsCard');
+  if (approveAgentsCard) {
+    approveAgentsCard.addEventListener('click', () => {
+      window.location.href = 'entity_management.html?tab=agents&filter=waitlisted';
+    });
+  }
+
+  // Refresh data
+  const refreshBtn = document.getElementById('refreshData');
+  if (refreshBtn) {
+    refreshBtn.addEventListener('click', () => {
+      funInitializeDashboard();
+    });
+  }
+
+  // Modal events
+  funBindModalEvents();
+}
+
+function funBindModalEvents() {
+  const modal = document.getElementById('agentApprovalModal');
+  const closeBtn = document.getElementById('closeAgentModal');
+  const approveBtn = document.getElementById('approveAgent');
+  const blacklistBtn = document.getElementById('blacklistAgent');
+
+  if (closeBtn) {
+    closeBtn.addEventListener('click', () => {
+      funCloseAgentModal();
+    });
+  }
+
+  if (approveBtn) {
+    approveBtn.addEventListener('click', () => {
+      funApproveAgent();
+    });
+  }
+
+  if (blacklistBtn) {
+    blacklistBtn.addEventListener('click', () => {
+      funBlacklistAgent();
+    });
+  }
+
+  // Close on backdrop click
+  if (modal) {
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) {
+        funCloseAgentModal();
+      }
+    });
+  }
+}
+
+function funShowAgentModal(agent) {
+  const modal = document.getElementById('agentApprovalModal');
+  const detailsEl = document.getElementById('agentDetails');
+  
+  if (!modal || !detailsEl || !agent) return;
+
+  currentAgent = agent;
+
+  detailsEl.innerHTML = `
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div>
+        <label class="block text-sm font-medium text-slate-700 mb-1">Full Name</label>
+        <p class="text-sm text-slate-900">${agent.fullName || 'N/A'}</p>
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-slate-700 mb-1">Email</label>
+        <p class="text-sm text-slate-900">${agent.email || 'N/A'}</p>
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-slate-700 mb-1">Phone</label>
+        <p class="text-sm text-slate-900">${agent.phone || 'N/A'}</p>
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-slate-700 mb-1">Status</label>
+        <span class="px-2 py-1 rounded-full text-xs font-medium bg-amber-100 text-amber-600">${agent.waitlistStatus}</span>
+      </div>
+    </div>
+    <div class="mt-4">
+      <label class="block text-sm font-medium text-slate-700 mb-1">Location</label>
+      <p class="text-sm text-slate-900">
+        ${agent.location?.city || 'N/A'}, ${agent.location?.state || 'N/A'} - ${agent.location?.pincode || 'N/A'}
+      </p>
+    </div>
+  `;
+
+  modal.classList.remove('hidden');
+}
+
+function funCloseAgentModal() {
+  const modal = document.getElementById('agentApprovalModal');
+  if (modal) {
+    modal.classList.add('hidden');
+  }
+  currentAgent = null;
+}
+
+function funApproveAgent() {
+  if (!currentAgent) return;
+
+  try {
+    const users = funGetDataSafely('users');
+    const userIndex = users.findIndex(user => user.id === currentAgent.id);
+    
+    if (userIndex !== -1) {
+      users[userIndex].waitlistStatus = 'approved';
+      users[userIndex].isBlacklisted = false;
+      users[userIndex].status = 'active';
+      
+      localStorage.setItem('users', JSON.stringify(users));
+      
+      funCloseAgentModal();
+      funInitializeDashboard();
+      
+      alert('Agent approved successfully!');
+    }
+  } catch (error) {
+    console.error('Error approving agent:', error);
+    alert('Error approving agent. Please try again.');
+  }
+}
+
+function funBlacklistAgent() {
+  if (!currentAgent) return;
+
+  if (!confirm('Are you sure you want to blacklist this agent?')) return;
+
+  try {
+    const users = funGetDataSafely('users');
+    const userIndex = users.findIndex(user => user.id === currentAgent.id);
+    
+    if (userIndex !== -1) {
+      users[userIndex].isBlacklisted = true;
+      users[userIndex].status = 'inactive';
+      
+      localStorage.setItem('users', JSON.stringify(users));
+      
+      funCloseAgentModal();
+      funInitializeDashboard();
+      
+      alert('Agent blacklisted successfully!');
+    }
+  } catch (error) {
+    console.error('Error blacklisting agent:', error);
+    alert('Error blacklisting agent. Please try again.');
+  }
+}
+</script></body></html>
